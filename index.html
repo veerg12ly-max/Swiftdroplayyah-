@@ -212,8 +212,8 @@
 </div>
 
 <script>
-    var PROJ_ID = "swift-drop-layyah-69f21";
-    var DB_BASE = "https://" + PROJ_ID + "firebaseio.com";
+    var DB_HOST = "firebaseio.com";
+    var DB_BASE = window.location.protocol + "//" + DB_HOST;
     var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
 
     var currentAdminPassword = "admin123";
@@ -222,7 +222,6 @@
     var currentLoggedRider = null;
     var customerEmail = localStorage.getItem('swiftCustEmail') || '';
 
-    // Hospital Road Layyah Center
     var CENTER_LAT = 30.9710;
     var CENTER_LNG = 70.9567;
     var selectedLat = CENTER_LAT;
@@ -270,7 +269,7 @@
         } catch (e) {}
     }
 
-    function toggleSound() {
+    window.toggleSound = function() {
         soundEnabled = !soundEnabled;
         var btn = document.getElementById('btnSoundToggle');
         if (soundEnabled) {
@@ -281,9 +280,9 @@
             btn.innerText = "🔕 Muted";
             btn.style.background = "#6c757d";
         }
-    }
+    };
 
-    // --- 2. INTERACTIVE LAYYAH RADAR MAP & FARE CALCULATOR ---
+    // --- 2. INTERACTIVE LAYYAH MAP & FARE CALCULATOR ---
     function calculateHaversineKm(lat1, lon1, lat2, lon2) {
         var R = 6371;
         var dLat = (lat2 - lat1) * Math.PI / 180;
@@ -381,7 +380,7 @@
 
     drawLayyahMap();
 
-    function detectGPS() {
+    window.detectGPS = function() {
         if (!navigator.geolocation) {
             alert("Aapke mobile mein GPS support nahi hai.");
             return;
@@ -390,4 +389,4 @@
             updateLocationAndFare(pos.coords.latitude, pos.coords.longitude);
             alert("Live GPS Location set ho gayi hai! Fasla: " + currentDistanceKm + " km");
         }, function() {
-            alert("Mobile ki Location (GPS) on karein ya n
+            alert("Mobile ki Location (GPS) on karein ya neeche map par tap karke pin l
