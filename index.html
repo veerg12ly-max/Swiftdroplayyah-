@@ -33,7 +33,6 @@
         .tab-btns { display: flex; gap: 8px; margin-bottom: 12px; }
         .tab-btns button { margin: 0; }
     </style>
-    <!-- Standard Firebase Compat SDKs (Works on all mobile apps) -->
     <script src="https://gstatic.com"></script>
     <script src="https://gstatic.com"></script>
 </head>
@@ -434,4 +433,5 @@
                 actionBtn = '<button type="button" class="btn-blue" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Picked Up\')">📦 Saman Pick Kar Liya</button>';
             } else if (o.status === 'Picked Up') {
                 actionBtn = '<button type="button" class="btn-green" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Delivered\')">🏁 Delivered Mark Karein</button>';
-            } 
+            } else {
+                actionBtn = '<span style="color:green; font-wei
