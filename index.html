@@ -156,9 +156,9 @@
         <button type="button" class="btn-red" onclick="clearAllOrders()">🗑️ Clear All Orders</button>
         <div id="adminOrdersList"><p>Loading...</p></div>
     </div>
-</div>
-<script>
-var DB_BASE = "https://firebaseio.com";
+</html><script>
+var DB_NAME = "swift-drop-layyah-69f21-default-rtdb";
+var DB_BASE = "https://" + DB_NAME + ".firebaseio.com";
 var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
 var currentAdminPassword = "admin123";
 var allOrders = [];
@@ -393,6 +393,8 @@ window.placeOrder = function() {
     }).then(function() {
         document.getElementById('custAddress').value = ''; document.getElementById('custItems').value = '';
         playSound(false); alert("Order Placed! ID: " + oid); syncDB();
+    }).catch(function(err) {
+        alert("Order Error: " + err.message);
     });
 };
 
@@ -477,3 +479,4 @@ setInterval(syncDB, 4000);
 </script>
 </body>
 </html>
+
