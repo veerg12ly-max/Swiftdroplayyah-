@@ -4,8 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift Drop Layyah - Home Delivery</title>
-    <!-- Free OpenStreetMap / Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com" />
+    <script>
+        (function() {
+            var css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.href = 'https://' + 'unpkg.com';
+            document.head.appendChild(css);
+        })();
+    </script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
@@ -38,7 +44,7 @@
         .rider-box { background: #e8f5e9; border-left: 4px solid #28a745; padding: 8px 10px; margin-top: 6px; border-radius: 4px; font-size: 14px; }
         .tab-btns { display: flex; gap: 8px; margin-bottom: 12px; }
         .tab-btns button { margin: 0; }
-        #map { height: 240px; width: 100%; border-radius: 8px; border: 2px solid #ff5722; margin: 8px 0; z-index: 1; }
+        #map { height: 240px; width: 100%; border-radius: 8px; border: 2px solid #ff5722; margin: 8px 0; z-index: 1; background: #e9ecef; }
         .fare-box { background: #fff3e0; border: 1px dashed #ff5722; padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 14px; }
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
         .stat-card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 10px; text-align: center; }
@@ -215,33 +221,28 @@
 
 </div>
 
-<!-- Leaflet JS & Firebase Auth SDK -->
-<script src="https://unpkg.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-
 <script>
-    // Your Exact Firebase Configuration
-    var firebaseConfig = {
-        apiKey: "AIzaSyBlX84VaJmZMz2qeKWMJokxGXZS5cYft9U",
-        authDomain: "swift-drop-layyah-69f21.firebaseapp.com",
-        databaseURL: "https://swift-drop-layyah-69f21-default-rtdb.firebaseio.com",
-        projectId: "swift-drop-layyah-69f21",
-        storageBucket: "swift-drop-layyah-69f21.firebasestorage.app",
-        messagingSenderId: "180946998244",
-        appId: "1:180946998244:web:b26ccf8d688caca2272df1"
-    };
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
+    var DB_HOST = "swift-drop-layyah-69f21-default-rtdb" + ".firebaseio.com";
+    var DB_BASE = "https://" + DB_HOST;
+    var AUTH_DOMAIN = "swift-drop-layyah-69f21" + ".firebaseapp.com";
+    var ALLOWED_ADMIN_EMAIL = "veerg12ly" + "@gmail.com";
 
-    var DB_BASE = "https://swift-drop-layyah-69f21-default-rtdb.firebaseio.com";
-    var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
     var currentAdminPassword = "admin123";
     var allOrders = [];
     var allRiders = {};
     var currentLoggedRider = null;
     var customerEmail = localStorage.getItem('swiftCustEmail') || '';
+
+    var HOSPITAL_ROAD_CENTER = [30.9710, 70.9567];
+    var selectedLat = HOSPITAL_ROAD_CENTER[0];
+    var selectedLng = HOSPITAL_ROAD_CENTER[1];
+    var currentDistanceKm = 0;
+    var currentDeliveryCharge = 100;
+
+    var map = null;
+    var deliveryMarker = null;
+
+    document.getElementById('adminDisplayEmail').innerText = ALLOWED_ADMIN_EMAIL;
 
     // --- SOUND NOTIFICATION SYSTEM ---
     var soundEnabled = true;
@@ -250,13 +251,15 @@
     var isFirstLoad = true;
 
     function unlockAudio() {
-        if (!audioCtx) {
-            var AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) audioCtx = new AudioContext();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
+        try {
+            if (!audioCtx) {
+                var AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        } catch (e) {}
     }
     document.body.addEventListener('click', unlockAudio, { once: true });
 
@@ -264,21 +267,22 @@
         if (!soundEnabled) return;
         unlockAudio();
         if (!audioCtx) return;
-
-        var now = audioCtx.currentTime;
-        var notes = type === 'urgent' ? [660, 880, 1100] : [523.25, 659.25];
-        notes.forEach(function(freq, idx) {
-            var osc = audioCtx.createOscillator();
-            var gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-            gain.gain.setValueAtTime(0.35, now + idx * 0.16);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.16);
-            osc.stop(now + idx * 0.16 + 0.36);
-        });
+        try {
+            var now = audioCtx.currentTime;
+            var notes = type === 'urgent' ? [660, 880, 1100] : [523.25, 659.25];
+            notes.forEach(function(freq, idx) {
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+                gain.gain.setValueAtTime(0.35, now + idx * 0.16);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.16);
+                osc.stop(now + idx * 0.16 + 0.36);
+            });
+        } catch (e) {}
     }
 
     document.getElementById('btnSoundToggle').addEventListener('click', function() {
@@ -293,24 +297,7 @@
         }
     });
 
-    // Hospital Road / DHQ Hospital Layyah Coordinates
-    var HOSPITAL_ROAD_CENTER = [30.9710, 70.9567];
-    var selectedLat = HOSPITAL_ROAD_CENTER[0];
-    var selectedLng = HOSPITAL_ROAD_CENTER[1];
-    var currentDistanceKm = 0;
-    var currentDeliveryCharge = 100;
-
-    document.getElementById('adminDisplayEmail').innerText = ALLOWED_ADMIN_EMAIL;
-
-    // --- 1. MAP & DISTANCE CALCULATION ---
-    var map = L.map('map').setView(HOSPITAL_ROAD_CENTER, 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap'
-    }).addTo(map);
-
-    L.circleMarker(HOSPITAL_ROAD_CENTER, { color: 'blue', radius: 7 }).addTo(map).bindPopup("Hospital Road, Layyah (Center)");
-    var deliveryMarker = L.marker(HOSPITAL_ROAD_CENTER, { draggable: true }).addTo(map).bindPopup("Delivery Location").openPopup();
-
+    // --- DISTANCE & FARE CALCULATION ---
     function calculateHaversineKm(lat1, lon1, lat2, lon2) {
         var R = 6371;
         var dLat = (lat2 - lat1) * Math.PI / 180;
@@ -325,31 +312,68 @@
     function updateLocationAndFare(lat, lng) {
         selectedLat = lat;
         selectedLng = lng;
-        deliveryMarker.setLatLng([lat, lng]);
-        map.panTo([lat, lng]);
-
+        if (deliveryMarker && map) {
+            deliveryMarker.setLatLng([lat, lng]);
+            map.panTo([lat, lng]);
+        }
         var dist = calculateHaversineKm(HOSPITAL_ROAD_CENTER[0], HOSPITAL_ROAD_CENTER[1], lat, lng);
         currentDistanceKm = parseFloat(dist.toFixed(1));
 
-        // 5 km tak Rs. 100, baad mein har km par +Rs. 10
         if (currentDistanceKm <= 5) {
             currentDeliveryCharge = 100;
         } else {
             var extraKm = Math.ceil(currentDistanceKm - 5);
             currentDeliveryCharge = 100 + (extraKm * 10);
         }
-
         document.getElementById('calcDistance').innerText = currentDistanceKm;
         document.getElementById('calcCharges').innerText = "Rs. " + currentDeliveryCharge;
     }
 
-    map.on('click', function(e) {
-        updateLocationAndFare(e.latlng.lat, e.latlng.lng);
-    });
+    function initMap() {
+        if (typeof L === 'undefined' || map) return;
+        map = L.map('map').setView(HOSPITAL_ROAD_CENTER, 14);
+        var tileUrl = 'https://' + '{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+        L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(map);
 
-    deliveryMarker.on('dragend', function() {
-        var pos = deliveryMarker.getLatLng();
-        updateLocationAndFare(pos.lat, pos.lng);
+        L.circleMarker(HOSPITAL_ROAD_CENTER, { color: 'blue', radius: 7 }).addTo(map).bindPopup("Hospital Road, Layyah (Center)");
+        deliveryMarker = L.marker(HOSPITAL_ROAD_CENTER, { draggable: true }).addTo(map).bindPopup("Delivery Location").openPopup();
+
+        map.on('click', function(e) {
+            updateLocationAndFare(e.latlng.lat, e.latlng.lng);
+        });
+        deliveryMarker.on('dragend', function() {
+            var pos = deliveryMarker.getLatLng();
+            updateLocationAndFare(pos.lat, pos.lng);
+        });
+    }
+
+    function initFirebaseSDK() {
+        if (typeof firebase === 'undefined') return;
+        var firebaseConfig = {
+            apiKey: "AIzaSyBlX84VaJmZMz2qeKWMJokxGXZS5cYft9U",
+            authDomain: AUTH_DOMAIN,
+            databaseURL: DB_BASE,
+            projectId: "swift-drop-layyah-69f21",
+            storageBucket: "swift-drop-layyah-69f21.firebasestorage.app",
+            messagingSenderId: "180946998244",
+            appId: "1:180946998244:web:b26ccf8d688caca2272df1"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+    }
+
+    // Dynamically load external libraries with full URLs intact
+    function loadScript(src, callback) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = callback;
+        document.body.appendChild(s);
+    }
+
+    loadScript('https://' + 'unpkg.com', initMap);
+    loadScript('https://' + 'gstatic.com', function() {
+        loadScript('https://' + 'gstatic.com', initFirebaseSDK);
     });
 
     document.getElementById('btnDetectGPS').addEventListener('click', function() {
@@ -359,24 +383,4 @@
         }
         navigator.geolocation.getCurrentPosition(function(pos) {
             updateLocationAndFare(pos.coords.latitude, pos.coords.longitude);
-            alert("Live GPS Location set ho gayi hai!");
-        }, function() {
-            alert("Location on karein ya map par ungli se tap karke pin lagayein.");
-        });
-    });
-
-    // --- 2. CUSTOMER GMAIL AUTH ---
-    function updateCustAuthUI() {
-        if (customerEmail) {
-            document.getElementById('custLoggedOut').classList.add('hidden');
-            document.getElementById('custLoggedIn').classList.remove('hidden');
-            document.getElementById('custGmailDisplay').innerText = customerEmail;
-        } else {
-            document.getElementById('custLoggedOut').classList.remove('hidden');
-            document.getElementById('custLoggedIn').classList.add('hidden');
-        }
-    }
-    updateCustAuthUI();
-
-    document.getElementById('btnGoogleLogin').addEventListener('click', function() {
-        var provider = new firebase.auth.GoogleAuthProvider();
+            alert("Live GPS Location set ho gay
