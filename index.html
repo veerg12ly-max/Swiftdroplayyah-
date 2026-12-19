@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swift Drop Home Delivery</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background: #f4f6f9; color: #333; }
+        header { background: #ff5722; color: white; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .container { max-width: 500px; margin: 20px auto; padding: 15px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        h2, h3 { margin-top: 0; color: #ff5722; }
+        input, textarea, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 15px; }
+        button { background: #ff5722; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background: #e64a19; }
+        .btn-green { background: #28a745; }
+        .btn-blue { background: #007bff; }
+        .btn-red { background: #dc3545; }
+        .btn-gray { background: #6c757d; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white; }
+        .bg-pending { background: #ffc107; color: #000; }
+        .bg-accepted { background: #17a2b8; }
+        .bg-picked { background: #007bff; }
+        .bg-delivered { background: #28a745; }
+        .hidden { display: none; }
+        .order-item { border-bottom: 1px solid #eee; padding: 12px 0; }
+        .order-item:last-child { border-bottom: none; }
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .live-dot { height: 10px; width: 10px; background-color: #28a745; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+<header>🚚 Swift Drop Home Delivery</header>
+
+<div class="container">
+
+    <!-- 1. ROLE SELECTION SCREEN -->
+    <div id="roleScreen" class="card">
+        <h2>Apna Panel Chunein</h2>
+        <button onclick="openPanel('customer')">🛒 Customer (Order Place Karein)</button>
+        <button class="btn-blue" onclick="openPanel('rider')">🏍️ Rider Panel</button>
+        <button class="btn-gray" onclick="openPanel('adminLogin')">🔐 Admin Control Panel</button>
+    </div>
+
+    <!-- 2. CUSTOMER PANEL -->
+    <div id="customerPanel" class="card hidden">
+        <div class="nav-bar">
+            <h3>🛒 Naya Order Place Karein</h3>
+            <button class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goHome()">Back</button>
+        </div>
+        <input type="text" id="custName" placeholder="Apna Mukammal Naam Likhein">
+        <input type="tel" id="custPhone" placeholder="Mobile Number (e.g. 0300-1234567)">
+        <textarea id="custAddress" rows="3" placeholder="Mukammal Delivery Address Likhein"></textarea>
+        <textarea id="custItems" rows="2" placeholder="Saman ki Tafseel (Kya mangwana hai?)"></textarea>
+        <button onclick="placeOrder()">✅ Order Confirm Karein</button>
+
+        <hr style="margin:20px 0;">
+        <h3><span class="live-dot"></span>Live Orders Status</h3>
+        <div id="customerOrdersList"><p>Loading orders...</p></div>
+    </div>
+
+    <!-- 3. RIDER PANEL -->
+    <div id="riderPanel" class="card hidden">
+        <div class="nav-bar">
+            <h3>🏍️ Rider Live Dashboard</h3>
+            <button class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goHome()">Back</button>
+        </div>
+        <input type="text" id="riderNameInput" placeholder="Apna Rider Naam Likhein (Order Accept karne ke liye)">
+        <div id="riderOrdersList"><p>Loading deliveries...</p></div>
+    </div>
+
+    <!-- 4. ADMIN LOGIN -->
+    <div id="adminLoginPanel" class="card hidden">
+        <div class="nav-bar">
+            <h3>🔐 Admin Login</h3>
+            <button class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goHome()">Back</button>
+        </div>
+        <input type="password" id="adminPass" placeholder="Admin Password Dalein (Default: admin123)">
+        <button onclick="loginAdmin()">Login Karein</button>
+    </div>
+
+    <!-- 5. ADMIN FULL CONTROL PANEL -->
+    <div id="adminPanel" class="card hidden">
+        <div class="nav-bar">
+            <h3>👑 Admin Master Control</h3>
+            <button class="btn-red" style="width:auto; padding:6px 12px;" onclick="goHome()">Logout</button>
+        </div>
+        <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Live Database Connected — Tamam mobiles ka data yahan control karein.</p>
+        <button class="btn-red" onclick="clearAllOrders()" style="margin-bottom:15px;">🗑️ Tamam Orders Delete Karein</button>
+        <div id="adminOrdersList"><p>Loading all orders...</p></div>
+    </div>
+
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+        databaseURL: "https://swift-drop-layyah-69f21-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const ordersRef = ref(db, 'swiftDropOrders');
+
+    let allOrders = [];
+
+    onValue(ordersRef, (snapshot) => {
+        const data = snapshot.val();
+        allOrders = [];
+        if (data) {
+            Object.keys(data).forEach(key => {
+                allOrders.unshift({ firebaseKey: key, ...data[key] });
+            });
+        }
+        renderAll();
+    });
+
+    window.hideAll = function() {
+        document.getElementById('roleScreen').classList.add('hidden');
+        document.getElementById('customerPanel').classList.add('hidden');
+        document.getElementById('riderPanel').classList.add('hidden');
+        document.getElementById('adminLoginPanel').classList.add('hidden');
+        document.getElementById('adminPanel').classList.add('hidden');
+    }
+
+    window.goHome = function() {
+        hideAll();
+        document.getElementById('roleScreen').classList.remove('hidden');
+    }
+
+    window.openPanel = function(role) {
+        hideAll();
+        if (role === 'customer') document.getElementById('customerPanel').classList.remove('hidden');
+        else if (role === 'rider') document.getElementById('riderPanel').classList.remove('hidden');
+        else if (role === 'adminLogin') document.getElementById('adminLoginPanel').classList.remove('hidden');
+        renderAll();
+    }
+
+    window.loginAdmin = function() {
+        const pass = document.getElementById('adminPass').value;
+        if (pass === 'admin123') {
+            hideAll();
+            document.getElementById('adminPanel').classList.remove('hidden');
+            renderAll();
+        } else {
+            alert('Ghalat Password! Default password: admin123');
+        }
+    }
+
+    window.placeOrder = function() {
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const address = document.getElementById('custAddress').value.trim();
+        const items = document.getElementById('custItems').value.trim();
+
+        if (!name || !phone || !address || !items) {
+            alert('Meharbani karke tamam maloomat likhein!');
+            return;
+        }
+
+        const newOrderRef = push(ordersRef);
+        const orderId = 'SD-' + Math.floor(1000 + Math.random() * 9000);
+
+        set(newOrderRef, {
+            id: orderId,
+            name: name,
+            phone: phone,
+            address: address,
+            items: items,
+            status: 'Pending',
+            rider: 'Not Assigned',
+            time: new Date().toLocaleTimeString()
+        }).then(() => {
+            document.getElementById('custName').value = '';
+            document.getElementById('custPhone').value = '';
+            document.getElementById('custAddress').value = '';
+            document.getElementById('custItems').value = '';
+            alert('Order Live Ho Gaya Hai! Order ID: ' + orderId);
+        }).catch(err => {
+            alert('Error: ' + err.message);
+        });
+    }
+
+    window.updateOrderStatus = function(firebaseKey, newStatus) {
+        const riderName = document.getElementById('riderNameInput').value.trim() || 'Swift Rider';
+        const itemRef = ref(db, 'swiftDropOrders/' + firebaseKey);
+        
+        let updates = { status: newStatus };
+        if (newStatus === 'Accepted') {
+            updates.rider = riderName;
+        }
+        update(itemRef, updates);
+    }
+
+    window.deleteOrder = function(firebaseKey) {
+        if (confirm('Kya aap waqai ye order delete karna chahte hain?')) {
+            remove(ref(db, 'swiftDropOrders/' + firebaseKey));
+        }
+    }
+
+    window.clearAllOrders = function() {
+        if (confirm('Tamam orders ka live record khatam ho jayega. Confirm karein?')) {
+            remove(ordersRef);
+        }
+    }
+
+    function getBadgeClass(status) {
+        if (status === 'Pending') return 'bg-pending';
+        if (status === 'Accepted') return 'bg-accepted';
+        if (status === 'Picked Up') return 'bg-picked';
+        if (status === 'Delivered') return 'bg-delivered';
+        return 'bg-pending';
+    }
+
+    function renderAll() {
+        const custList = document.getElementById('customerOrdersList');
+        custList.innerHTML = allOrders.length === 0 ? '<p>Abhi koi order nahi hai.</p>' : '';
+        allOrders.forEach(o => {
+            custList.innerHTML += `
+                <div class="order-item">
+                    <strong>${o.id}</strong> - <span class="badge ${getBadgeClass(o.status)}">${o.status}</span><br>
+                    <small><b>Customer:</b> ${o.name}</small><br>
+                    <small><b>Saman:</b> ${o.items}</small><br>
+                    <small><b>Rider:</b> ${o.rider}</small>
+                </div>`;
+        });
+
+        const riderList = document.getElementById('riderOrdersList');
+        riderList.innerHTML = allOrders.length === 0 ? '<p>Koi delivery order mojood nahi.</p>' : '';
+        allOrders.forEach(o => {
+            let actionBtn = '';
+            if (o.status === 'Pending') {
+                actionBtn = `<button class="btn-blue" onclick="updateOrderStatus('${o.firebaseKey}', 'Accepted')">✅ Order Accept Karein</button>`;
+            } else if (o.status === 'Accepted') {
+                actionBtn = `<button class="btn-blue" onclick="updateOrderStatus('${o.firebaseKey}', 'Picked Up')">📦 Saman Pick Kar Liya</button>`;
+            } else if (o.status === 'Picked Up') {
+                actionBtn = `<button class="btn-green" onclick="updateOrderStatus('${o.firebaseKey}', 'Delivered')">🏁 Delivered Mark Karein</button>`;
+            } else {
+                actionBtn = `<span style="color:green; font-weight:bold;">✔ Delivery Mukammal</span>`;
+            }
+
+            riderList.innerHTML += `
+                <div class="order-item">
+                    <strong>${o.id}</strong> - <span class="badge ${getBadgeClass(o.status)}">${o.status}</span><br>
+                    <b>Customer:</b> ${o.name} (<a href="tel:${o.phone}">${o.phone}</a>)<br>
+                    <b>Address:</b> ${o.address}<br>
+                    <b>Saman:</b> ${o.items}<br>
+                    ${actionBtn}
+                </div>`;
+        });
+
+        const adminList = document.getElementById('adminOrdersList');
+        adminList.innerHTML = allOrders.length === 0 ? '<p>System mein koi order nahi hai.</p>' : '';
+        allOrders.forEach(o => {
+            adminList.innerHTML += `
+                <div class="order-item">
+                    <strong>${o.id}</strong> (${o.time}) - <span class="badge ${getBadgeClass(o.status)}">${o.status}</span><br>
+                    <b>Customer:</b> ${o.name} | ${o.phone}<br>
+                    <b>Address:</b> ${o.address}<br>
+                    <b>Saman:</b> ${o.items}<br>
+                    <b>Rider:</b> ${o.rider}<br>
+                    <select onchange="updateOrderStatus('${o.firebaseKey}', this.value)">
+                        <option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option>
+                        <option value="Accepted" ${o.status==='Accepted'?'selected':''}>Accepted</option>
+                        <option value="Picked Up" ${o.status==='Picked Up'?'selected':''}>Picked Up</option>
+                        <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                    </select>
+                    <button class="btn-red" style="padding:6px;" onclick="deleteOrder('${o.firebaseKey}')">Delete Order</button>
+                </div>`;
+        });
+    }
+</script>
+
+</body>
+</html>
