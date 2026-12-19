@@ -4,15 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift Drop Layyah - Home Delivery</title>
-    <script>
-        (function() {
-            var u = ['https:/', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
-            var l = document.createElement('link');
-            l.rel = 'stylesheet';
-            l.href = u;
-            document.head.appendChild(l);
-        })();
-    </script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
@@ -45,7 +36,6 @@
         .rider-box { background: #e8f5e9; border-left: 4px solid #28a745; padding: 8px 10px; margin-top: 6px; border-radius: 4px; font-size: 14px; }
         .tab-btns { display: flex; gap: 8px; margin-bottom: 12px; }
         .tab-btns button { margin: 0; }
-        #map { height: 240px; width: 100%; border-radius: 8px; border: 2px solid #ff5722; margin: 8px 0; z-index: 1; background: #e9ecef; }
         .fare-box { background: #fff3e0; border: 1px dashed #ff5722; padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 14px; }
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
         .stat-card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 10px; text-align: center; }
@@ -54,6 +44,7 @@
         .online-badge { background: #28a745; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
         .offline-badge { background: #dc3545; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
         .flex-row { display: flex; gap: 6px; }
+        #layyahRadar { width: 100%; height: 220px; background: #e8f4f8; border: 2px solid #ff5722; border-radius: 8px; position: relative; overflow: hidden; cursor: crosshair; margin: 8px 0; touch-action: none; }
     </style>
 </head>
 <body>
@@ -76,13 +67,9 @@
         <!-- Customer Gmail Login Section -->
         <div id="custAuthBox" style="background:#eef5ff; padding:10px; border-radius:8px; margin-bottom:10px; border:1px solid #b8daff;">
             <div id="custLoggedOut">
-                <p style="margin:0 0 6px 0; font-size:13px; color:#333;">Order karne ke liye apne Gmail se login karein:</p>
-                <button type="button" class="btn-google" onclick="googleSignIn()">🔵 Sign in with Gmail (Google)</button>
-                <details style="margin-top:6px; font-size:12px;">
-                    <summary style="cursor:pointer; color:#0056b3;">APK mein Google popup na khule to yahan click karein</summary>
-                    <input type="email" id="manualGmailInput" placeholder="Apna Gmail likhein (e.g. name@gmail.com)">
-                    <button type="button" class="btn-blue" style="padding:7px; font-size:13px;" onclick="manualGmailLogin()">Gmail Confirm Karein</button>
-                </details>
+                <p style="margin:0 0 6px 0; font-size:13px; color:#333;">Order karne ke liye apna Gmail account lagayein:</p>
+                <input type="email" id="manualGmailInput" placeholder="Apna Gmail likhein (e.g. ali@gmail.com)">
+                <button type="button" class="btn-google" onclick="manualGmailLogin()">🔵 Continue with Gmail</button>
             </div>
             <div id="custLoggedIn" class="hidden" style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:13px;">✅ Login: <b id="custGmailDisplay"></b></span>
@@ -94,12 +81,14 @@
         <input type="tel" id="custPhone" placeholder="Mobile Number (e.g. 0300-1234567)">
 
         <!-- Live Map Location Picker -->
-        <label style="font-size:13px; font-weight:bold; color:#ff5722;">📍 Delivery Location Map par Select Karein:</label>
-        <button type="button" class="btn-blue" style="padding:8px; font-size:13px;" onclick="detectGPS()">📡 Meri Live GPS Location Lagayein</button>
-        <div id="map"></div>
-        <small style="color:#666; display:block;">Map par tap karke pin ko apne ghar par set karein (Center: Hospital Road, Layyah).</small>
+        <label style="font-size:13px; font-weight:bold; color:#ff5722;">📍 Delivery Location Select Karein (Center: Hospital Road, Layyah):</label>
+        <button type="button" class="btn-blue" style="padding:9px; font-size:14px;" onclick="detectGPS()">📡 Meri Live GPS Location Lagayein</button>
+        
+        <canvas id="layyahRadar" width="460" height="220"></canvas>
+        <small style="color:#666; display:block;">Upar GPS button dabayein ya map par ungli se tap karke apni location pin karein.</small>
 
         <div class="fare-box">
+            <div>📍 Selected Coordinates: <b id="coordDisplay">30.9710, 70.9567</b></div>
             <div>📏 Hospital Road se Fasla: <b id="calcDistance">0.0</b> km</div>
             <div>💰 Delivery Charges: <b id="calcCharges" style="color:#28a745; font-size:16px;">Rs. 100</b> <small>(5 km tak Rs. 100, baad mein Rs. 10/km)</small></div>
         </div>
@@ -223,9 +212,9 @@
 </div>
 
 <script>
-    var DB_BASE = ['https:/', 'firebaseio.com'].join('/');
-    var AUTH_DOMAIN = 'firebaseapp.com';
-    var ALLOWED_ADMIN_EMAIL = 'veerg12ly@gmail.com';
+    var PROJ_ID = "swift-drop-layyah-69f21";
+    var DB_BASE = "https://" + PROJ_ID + "firebaseio.com";
+    var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
 
     var currentAdminPassword = "admin123";
     var allOrders = [];
@@ -233,18 +222,17 @@
     var currentLoggedRider = null;
     var customerEmail = localStorage.getItem('swiftCustEmail') || '';
 
-    var HOSPITAL_ROAD_CENTER = [30.9710, 70.9567];
-    var selectedLat = HOSPITAL_ROAD_CENTER[0];
-    var selectedLng = HOSPITAL_ROAD_CENTER[1];
+    // Hospital Road Layyah Center
+    var CENTER_LAT = 30.9710;
+    var CENTER_LNG = 70.9567;
+    var selectedLat = CENTER_LAT;
+    var selectedLng = CENTER_LNG;
     var currentDistanceKm = 0;
     var currentDeliveryCharge = 100;
 
-    var map = null;
-    var deliveryMarker = null;
-
     document.getElementById('adminDisplayEmail').innerText = ALLOWED_ADMIN_EMAIL;
 
-    // --- SOUND SYSTEM ---
+    // --- 1. SOUND SYSTEM ---
     var soundEnabled = true;
     var audioCtx = null;
     var knownOrderStates = {};
@@ -295,7 +283,7 @@
         }
     }
 
-    // --- MAP & FARE ---
+    // --- 2. INTERACTIVE LAYYAH RADAR MAP & FARE CALCULATOR ---
     function calculateHaversineKm(lat1, lon1, lat2, lon2) {
         var R = 6371;
         var dLat = (lat2 - lat1) * Math.PI / 180;
@@ -306,60 +294,92 @@
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
 
+    function drawLayyahMap() {
+        var canvas = document.getElementById('layyahRadar');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var w = canvas.width;
+        var h = canvas.height;
+        var cx = w / 2;
+        var cy = h / 2;
+
+        ctx.fillStyle = "#eef6f9";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+        ctx.moveTo(0, 0); ctx.lineTo(w, h);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#28a745";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 55, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#28a745";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("5 KM Zone (Rs. 100)", cx - 50, cy - 60);
+
+        ctx.fillStyle = "#007bff";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#333";
+        ctx.fillText("Hospital Road Layyah", cx + 10, cy + 4);
+
+        var dLat = (selectedLat - CENTER_LAT) * 1200;
+        var dLng = (selectedLng - CENTER_LNG) * 1200;
+        var px = Math.max(20, Math.min(w - 20, cx + dLng));
+        var py = Math.max(20, Math.min(h - 20, cy - dLat));
+
+        ctx.strokeStyle = "#ff5722";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = "#dc3545";
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
     function updateLocationAndFare(lat, lng) {
-        selectedLat = lat;
-        selectedLng = lng;
-        if (deliveryMarker && map) {
-            deliveryMarker.setLatLng([lat, lng]);
-            map.panTo([lat, lng]);
-        }
-        var dist = calculateHaversineKm(HOSPITAL_ROAD_CENTER[0], HOSPITAL_ROAD_CENTER[1], lat, lng);
+        selectedLat = parseFloat(lat.toFixed(5));
+        selectedLng = parseFloat(lng.toFixed(5));
+        var dist = calculateHaversineKm(CENTER_LAT, CENTER_LNG, selectedLat, selectedLng);
         currentDistanceKm = parseFloat(dist.toFixed(1));
         currentDeliveryCharge = currentDistanceKm <= 5 ? 100 : 100 + (Math.ceil(currentDistanceKm - 5) * 10);
+
+        document.getElementById('coordDisplay').innerText = selectedLat + ", " + selectedLng;
         document.getElementById('calcDistance').innerText = currentDistanceKm;
         document.getElementById('calcCharges').innerText = "Rs. " + currentDeliveryCharge;
+        drawLayyahMap();
     }
 
-    function initMap() {
-        if (typeof L === 'undefined' || map) return;
-        map = L.map('map').setView(HOSPITAL_ROAD_CENTER, 14);
-        var tileUrl = ['https:/', '{s}.tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
-        L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(map);
-        L.circleMarker(HOSPITAL_ROAD_CENTER, { color: 'blue', radius: 7 }).addTo(map).bindPopup("Hospital Road, Layyah (Center)");
-        deliveryMarker = L.marker(HOSPITAL_ROAD_CENTER, { draggable: true }).addTo(map).bindPopup("Delivery Location").openPopup();
-
-        map.on('click', function(e) { updateLocationAndFare(e.latlng.lat, e.latlng.lng); });
-        deliveryMarker.on('dragend', function() {
-            var pos = deliveryMarker.getLatLng();
-            updateLocationAndFare(pos.lat, pos.lng);
-        });
-    }
-
-    function initFirebaseSDK() {
-        if (typeof firebase === 'undefined') return;
-        var firebaseConfig = {
-            apiKey: "AIzaSyBlX84VaJmZMz2qeKWMJokxGXZS5cYft9U",
-            authDomain: AUTH_DOMAIN,
-            databaseURL: DB_BASE,
-            projectId: "swift-drop-layyah-69f21",
-            storageBucket: "swift-drop-layyah-69f21.firebasestorage.app",
-            messagingSenderId: "180946998244",
-            appId: "1:180946998244:web:b26ccf8d688caca2272df1"
-        };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    }
-
-    function loadScript(url, cb) {
-        var s = document.createElement('script');
-        s.src = url;
-        s.onload = cb;
-        document.body.appendChild(s);
-    }
-
-    loadScript(['https:/', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/'), initMap);
-    loadScript(['https:/', 'gstatic.com', 'firebasejs', '10.8.0', 'firebase-app-compat.js'].join('/'), function() {
-        loadScript(['https:/', 'gstatic.com', 'firebasejs', '10.8.0', 'firebase-auth-compat.js'].join('/'), initFirebaseSDK);
+    document.getElementById('layyahRadar').addEventListener('click', function(e) {
+        var rect = this.getBoundingClientRect();
+        var x = (e.clientX - rect.left) * (this.width / rect.width);
+        var y = (e.clientY - rect.top) * (this.height / rect.height);
+        var cx = this.width / 2;
+        var cy = this.height / 2;
+        var newLng = CENTER_LNG + ((x - cx) / 1200);
+        var newLat = CENTER_LAT - ((y - cy) / 1200);
+        updateLocationAndFare(newLat, newLng);
     });
+
+    drawLayyahMap();
 
     function detectGPS() {
         if (!navigator.geolocation) {
@@ -368,6 +388,6 @@
         }
         navigator.geolocation.getCurrentPosition(function(pos) {
             updateLocationAndFare(pos.coords.latitude, pos.coords.longitude);
-            alert("Live GPS Location set ho gayi hai!");
+            alert("Live GPS Location set ho gayi hai! Fasla: " + currentDistanceKm + " km");
         }, function() {
-            alert("Mobile ki Location (GPS) on karein ya map par ungli se tap kark
+            alert("Mobile ki Location (GPS) on karein ya n
