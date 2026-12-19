@@ -80,7 +80,7 @@
         <!-- Admin Login Form -->
         <div id="adminLoginForm" class="hidden">
             <h4>👑 Admin Login</h4>
-            <input type="email" id="adminEmail" placeholder="Admin Gmail (veerg12ly@gmail.com)">
+            <input type="email" id="adminEmail" placeholder="Admin Gmail">
             <input type="password" id="adminPass" placeholder="Admin Password">
             <button type="button" id="btnLoginAdmin">Admin Panel Kholein</button>
         </div>
@@ -104,7 +104,7 @@
             <h3>👑 Admin Master Control</h3>
             <button type="button" id="btnAdminLogout" class="btn-red" style="width:auto; padding:6px 12px;">Logout</button>
         </div>
-        <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Admin: <b>veerg12ly@gmail.com</b></p>
+        <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Admin: <b id="adminDisplayEmail"></b></p>
 
         <!-- Change Admin Password -->
         <details style="background:#f9f9f9; padding:10px; border-radius:6px; margin-bottom:12px; border:1px solid #ddd;">
@@ -135,15 +135,16 @@
 </div>
 
 <script>
-    // Direct Firebase REST API Base (No External Script Needed)
     var DB_HOST = "swift-drop-layyah-69f21-default-rtdb" + ".firebaseio.com";
     var DB_BASE = "https://" + DB_HOST;
 
-    var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
+    var ALLOWED_ADMIN_EMAIL = "veerg12ly" + "@gmail.com";
     var currentAdminPassword = "admin123";
     var allOrders = [];
     var allRiders = {};
     var currentLoggedRider = null;
+
+    document.getElementById('adminDisplayEmail').innerText = ALLOWED_ADMIN_EMAIL;
 
     function fbRequest(path, method, data) {
         var opts = { method: method || "GET" };
@@ -222,7 +223,7 @@
         var pass = document.getElementById('adminPass').value;
 
         if (email !== ALLOWED_ADMIN_EMAIL) {
-            alert('Sirf veerg12ly@gmail.com ko Admin access ki ijazat hai!');
+            alert('Sirf ' + ALLOWED_ADMIN_EMAIL + ' ko Admin access ki ijazat hai!');
             return;
         }
         if (pass === currentAdminPassword) {
@@ -436,4 +437,60 @@
             } else if (o.status === 'Accepted') {
                 actionBtn = '<button type="button" class="btn-blue" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Picked Up\')">📦 Saman Pick Kar Liya</button>';
             } else if (o.status === 'Picked Up') {
-       
+                actionBtn = '<button type="button" class="btn-green" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Delivered\')">🏁 Delivered Mark Karein</button>';
+            } else {
+                actionBtn = '<span style="color:green; font-weight:bold;">✔ Delivery Mukammal</span>';
+            }
+
+            riderList.innerHTML +=
+                '<div class="order-item">' +
+                '<strong>' + o.id + '</strong> - <span class="badge ' + getBadgeClass(o.status) + '">' + o.status + '</span><br>' +
+                '<b>Customer:</b> ' + o.name + ' (<a href="tel:' + o.phone + '">' + o.phone + '</a>)<br>' +
+                '<b>Address:</b> ' + o.address + '<br>' +
+                '<b>Saman:</b> ' + o.items + '<br>' +
+                '<small><b>Assigned Rider:</b> ' + o.rider + (o.riderPhone ? ' (' + o.riderPhone + ')' : '') + '</small><br>' +
+                actionBtn +
+                '</div>';
+        });
+
+        var adminList = document.getElementById('adminOrdersList');
+        adminList.innerHTML = allOrders.length === 0 ? '<p>System mein koi order nahi hai.</p>' : '';
+        allOrders.forEach(function(o) {
+            adminList.innerHTML +=
+                '<div class="order-item">' +
+                '<strong>' + o.id + '</strong> (' + o.time + ') - <span class="badge ' + getBadgeClass(o.status) + '">' + o.status + '</span><br>' +
+                '<b>Customer:</b> ' + o.name + ' | ' + o.phone + '<br>' +
+                '<b>Address:</b> ' + o.address + '<br>' +
+                '<b>Saman:</b> ' + o.items + '<br>' +
+                '<b>Rider:</b> ' + o.rider + ' (' + (o.riderPhone || 'No Number') + ')<br>' +
+                '<select onchange="updateOrderStatus(\'' + o.firebaseKey + '\', this.value)">' +
+                '<option value="Pending"' + (o.status === 'Pending' ? ' selected' : '') + '>Pending</option>' +
+                '<option value="Accepted"' + (o.status === 'Accepted' ? ' selected' : '') + '>Accepted</option>' +
+                '<option value="Picked Up"' + (o.status === 'Picked Up' ? ' selected' : '') + '>Picked Up</option>' +
+                '<option value="Delivered"' + (o.status === 'Delivered' ? ' selected' : '') + '>Delivered</option>' +
+                '</select>' +
+                '<button type="button" class="btn-red" style="padding:6px;" onclick="deleteOrder(\'' + o.firebaseKey + '\')">Delete Order</button>' +
+                '</div>';
+        });
+    }
+
+    document.getElementById('headerStaffBtn').addEventListener('click', openStaffLogin);
+    document.getElementById('headerHomeBtn').addEventListener('click', goCustomerHome);
+    document.getElementById('btnBackHome').addEventListener('click', goCustomerHome);
+    document.getElementById('tabRider').addEventListener('click', function() { switchLoginTab('rider'); });
+    document.getElementById('tabAdmin').addEventListener('click', function() { switchLoginTab('admin'); });
+    document.getElementById('btnPlaceOrder').addEventListener('click', placeOrder);
+    document.getElementById('btnLoginRider').addEventListener('click', loginRider);
+    document.getElementById('btnLoginAdmin').addEventListener('click', loginAdmin);
+    document.getElementById('btnRiderLogout').addEventListener('click', logoutStaff);
+    document.getElementById('btnAdminLogout').addEventListener('click', logoutStaff);
+    document.getElementById('btnChangePass').addEventListener('click', changeAdminPassword);
+    document.getElementById('btnCreateRider').addEventListener('click', createRider);
+    document.getElementById('btnClearOrders').addEventListener('click', clearAllOrders);
+
+    syncDatabase();
+    setInterval(syncDatabase, 4000);
+</script>
+
+</body>
+</html>
