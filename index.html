@@ -7,11 +7,12 @@
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
-        header { background: #ff5722; color: white; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-        .container { max-width: 500px; margin: 20px auto; padding: 15px; }
-        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        h2, h3 { margin-top: 0; color: #ff5722; }
-        input, textarea, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 15px; }
+        header { background: #ff5722; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .staff-btn { background: rgba(0,0,0,0.25); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 6px 10px; border-radius: 5px; font-size: 12px; width: auto; margin: 0; cursor: pointer; }
+        .container { max-width: 500px; margin: 15px auto; padding: 12px; }
+        .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        h2, h3, h4 { margin-top: 0; color: #ff5722; }
+        input, textarea, select, button { width: 100%; padding: 11px; margin: 7px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 15px; }
         button { background: #ff5722; color: white; border: none; font-weight: bold; cursor: pointer; }
         button:hover { background: #e64a19; }
         .btn-green { background: #28a745; }
@@ -26,69 +27,108 @@
         .hidden { display: none; }
         .order-item { border-bottom: 1px solid #eee; padding: 12px 0; }
         .order-item:last-child { border-bottom: none; }
-        .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .live-dot { height: 10px; width: 10px; background-color: #28a745; border-radius: 50%; display: inline-block; margin-right: 5px; }
+        .rider-box { background: #e8f5e9; border-left: 4px solid #28a745; padding: 8px 10px; margin-top: 6px; border-radius: 4px; font-size: 14px; }
+        .tab-btns { display: flex; gap: 8px; margin-bottom: 12px; }
+        .tab-btns button { margin: 0; }
     </style>
 </head>
 <body>
 
-<header>🚚 Swift Drop Home Delivery</header>
+<header>
+    <span>🚚 Swift Drop Layyah</span>
+    <button id="headerStaffBtn" class="staff-btn" onclick="openPanel('staffLogin')">🔐 Staff Login</button>
+    <button id="headerHomeBtn" class="staff-btn hidden" onclick="goCustomerHome()">🛒 Customer View</button>
+</header>
 
 <div class="container">
 
-    <!-- 1. ROLE SELECTION SCREEN -->
-    <div id="roleScreen" class="card">
-        <h2>Apna Panel Chunein</h2>
-        <button onclick="openPanel('customer')">🛒 Customer (Order Place Karein)</button>
-        <button class="btn-blue" onclick="openPanel('rider')">🏍️ Rider Panel</button>
-        <button class="btn-gray" onclick="openPanel('adminLogin')">🔐 Admin Control Panel</button>
-    </div>
-
-    <!-- 2. CUSTOMER PANEL -->
-    <div id="customerPanel" class="card hidden">
-        <div class="nav-bar">
-            <h3>🛒 Naya Order Place Karein</h3>
-            <button class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goHome()">Back</button>
-        </div>
+    <!-- 1. DEFAULT CUSTOMER PANEL -->
+    <div id="customerPanel" class="card">
+        <h3>🛒 Naya Order Place Karein</h3>
         <input type="text" id="custName" placeholder="Apna Mukammal Naam Likhein">
         <input type="tel" id="custPhone" placeholder="Mobile Number (e.g. 0300-1234567)">
-        <textarea id="custAddress" rows="3" placeholder="Mukammal Delivery Address Likhein"></textarea>
+        <textarea id="custAddress" rows="2" placeholder="Mukammal Delivery Address (Layyah)"></textarea>
         <textarea id="custItems" rows="2" placeholder="Saman ki Tafseel (Kya mangwana hai?)"></textarea>
         <button onclick="placeOrder()">✅ Order Confirm Karein</button>
 
         <hr style="margin:20px 0;">
-        <h3><span class="live-dot"></span>Live Orders Status</h3>
+        <h3><span class="live-dot"></span>Aap ke Live Orders</h3>
         <div id="customerOrdersList"><p>Loading orders...</p></div>
     </div>
 
-    <!-- 3. RIDER PANEL -->
+    <!-- 2. STAFF LOGIN (RIDER & ADMIN) -->
+    <div id="staffLoginPanel" class="card hidden">
+        <div class="nav-bar">
+            <h3>🔐 Staff Login</h3>
+            <button class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goCustomerHome()">Back</button>
+        </div>
+        <div class="tab-btns">
+            <button class="btn-blue" onclick="switchLoginTab('rider')">🏍️ Rider Login</button>
+            <button class="btn-gray" onclick="switchLoginTab('admin')">👑 Admin Login</button>
+        </div>
+
+        <!-- Rider Login Form -->
+        <div id="riderLoginForm">
+            <h4>🏍️ Rider Login (Admin ki di hui ID dalein)</h4>
+            <input type="text" id="loginRiderId" placeholder="Rider ID (e.g. rider1)">
+            <input type="password" id="loginRiderPass" placeholder="Rider Password">
+            <button class="btn-blue" onclick="loginRider()">Rider Dashboard Kholein</button>
+        </div>
+
+        <!-- Admin Login Form -->
+        <div id="adminLoginForm" class="hidden">
+            <h4>👑 Admin Login</h4>
+            <input type="email" id="adminEmail" placeholder="Admin Gmail (veerg12ly@gmail.com)">
+            <input type="password" id="adminPass" placeholder="Admin Password">
+            <button onclick="loginAdmin()">Admin Panel Kholein</button>
+        </div>
+    </div>
+
+    <!-- 3. RIDER LIVE DASHBOARD -->
     <div id="riderPanel" class="card hidden">
         <div class="nav-bar">
-            <h3>🏍️ Rider Live Dashboard</h3>
-            <button class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goHome()">Back</button>
+            <div>
+                <h3 style="margin-bottom:2px;">🏍️ Rider Dashboard</h3>
+                <small id="loggedRiderInfo" style="color:#28a745; font-weight:bold;"></small>
+            </div>
+            <button class="btn-red" style="width:auto; padding:6px 12px;" onclick="logoutStaff()">Logout</button>
         </div>
-        <input type="text" id="riderNameInput" placeholder="Apna Rider Naam Likhein (Order Accept karne ke liye)">
         <div id="riderOrdersList"><p>Loading deliveries...</p></div>
     </div>
 
-    <!-- 4. ADMIN LOGIN -->
-    <div id="adminLoginPanel" class="card hidden">
-        <div class="nav-bar">
-            <h3>🔐 Admin Login</h3>
-            <button class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goHome()">Back</button>
-        </div>
-        <input type="password" id="adminPass" placeholder="Admin Password Dalein (Default: admin123)">
-        <button onclick="loginAdmin()">Login Karein</button>
-    </div>
-
-    <!-- 5. ADMIN FULL CONTROL PANEL -->
+    <!-- 4. ADMIN MASTER CONTROL PANEL -->
     <div id="adminPanel" class="card hidden">
         <div class="nav-bar">
             <h3>👑 Admin Master Control</h3>
-            <button class="btn-red" style="width:auto; padding:6px 12px;" onclick="goHome()">Logout</button>
+            <button class="btn-red" style="width:auto; padding:6px 12px;" onclick="logoutStaff()">Logout</button>
         </div>
-        <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Live Database Connected — Tamam mobiles ka data yahan control karein.</p>
-        <button class="btn-red" onclick="clearAllOrders()" style="margin-bottom:15px;">🗑️ Tamam Orders Delete Karein</button>
+        <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Admin: <b>veerg12ly@gmail.com</b></p>
+
+        <!-- Change Admin Password -->
+        <details style="background:#f9f9f9; padding:10px; border-radius:6px; margin-bottom:12px; border:1px solid #ddd;">
+            <summary style="font-weight:bold; cursor:pointer; color:#ff5722;">🔑 Admin Password Change Karein</summary>
+            <input type="password" id="newAdminPass" placeholder="Naya Password Likhein">
+            <button class="btn-gray" onclick="changeAdminPassword()">Password Update Karein</button>
+        </details>
+
+        <!-- Create New Rider -->
+        <details open style="background:#f0f8ff; padding:10px; border-radius:6px; margin-bottom:15px; border:1px solid #b8daff;">
+            <summary style="font-weight:bold; cursor:pointer; color:#007bff;">➕ Naya Rider Create Karein</summary>
+            <input type="text" id="newRiderName" placeholder="Rider ka Mukammal Naam">
+            <input type="tel" id="newRiderPhone" placeholder="Rider Mobile Number (e.g. 0300-1234567)">
+            <input type="text" id="newRiderId" placeholder="Rider Login ID (e.g. ali123)">
+            <input type="text" id="newRiderPass" placeholder="Rider Password">
+            <button class="btn-blue" onclick="createRider()">✅ Rider Save Karein</button>
+            <hr>
+            <h4>Mojooda Riders List:</h4>
+            <div id="adminRidersList"><small>Loading riders...</small></div>
+        </details>
+
+        <hr>
+        <h3>📦 Tamam Live Orders</h3>
+        <button class="btn-red" onclick="clearAllOrders()" style="margin-bottom:12px;">🗑️ Tamam Orders Delete Karein</button>
         <div id="adminOrdersList"><p>Loading all orders...</p></div>
     </div>
 
@@ -97,7 +137,7 @@
 <!-- Firebase SDKs -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
         databaseURL: "https://swift-drop-layyah-69f21-default-rtdb.firebaseio.com/"
@@ -106,9 +146,32 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const ordersRef = ref(db, 'swiftDropOrders');
+    const ridersRef = ref(db, 'swiftDropRiders');
+    const adminConfigRef = ref(db, 'swiftDropAdmin');
 
+    const ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
+    let currentAdminPassword = "admin123"; // Default password
     let allOrders = [];
+    let allRiders = {};
+    let currentLoggedRider = null;
 
+    // Load or initialize Admin Password from Firebase
+    onValue(adminConfigRef, (snapshot) => {
+        const val = snapshot.val();
+        if (val && val.password) {
+            currentAdminPassword = val.password;
+        } else {
+            set(adminConfigRef, { email: ALLOWED_ADMIN_EMAIL, password: currentAdminPassword });
+        }
+    });
+
+    // Listen to Riders
+    onValue(ridersRef, (snapshot) => {
+        allRiders = snapshot.val() || {};
+        renderRidersList();
+    });
+
+    // Listen to Orders
     onValue(ordersRef, (snapshot) => {
         const data = snapshot.val();
         allOrders = [];
@@ -121,37 +184,140 @@
     });
 
     window.hideAll = function() {
-        document.getElementById('roleScreen').classList.add('hidden');
         document.getElementById('customerPanel').classList.add('hidden');
+        document.getElementById('staffLoginPanel').classList.add('hidden');
         document.getElementById('riderPanel').classList.add('hidden');
-        document.getElementById('adminLoginPanel').classList.add('hidden');
         document.getElementById('adminPanel').classList.add('hidden');
     }
 
-    window.goHome = function() {
+    window.goCustomerHome = function() {
         hideAll();
-        document.getElementById('roleScreen').classList.remove('hidden');
-    }
-
-    window.openPanel = function(role) {
-        hideAll();
-        if (role === 'customer') document.getElementById('customerPanel').classList.remove('hidden');
-        else if (role === 'rider') document.getElementById('riderPanel').classList.remove('hidden');
-        else if (role === 'adminLogin') document.getElementById('adminLoginPanel').classList.remove('hidden');
+        document.getElementById('customerPanel').classList.remove('hidden');
+        document.getElementById('headerStaffBtn').classList.remove('hidden');
+        document.getElementById('headerHomeBtn').classList.add('hidden');
         renderAll();
     }
 
-    window.loginAdmin = function() {
-        const pass = document.getElementById('adminPass').value;
-        if (pass === 'admin123') {
-            hideAll();
-            document.getElementById('adminPanel').classList.remove('hidden');
-            renderAll();
-        } else {
-            alert('Ghalat Password! Default password: admin123');
+    window.openPanel = function(panel) {
+        hideAll();
+        document.getElementById('headerStaffBtn').classList.add('hidden');
+        document.getElementById('headerHomeBtn').classList.remove('hidden');
+        if (panel === 'staffLogin') {
+            document.getElementById('staffLoginPanel').classList.remove('hidden');
         }
     }
 
+    window.switchLoginTab = function(type) {
+        if (type === 'rider') {
+            document.getElementById('riderLoginForm').classList.remove('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+        } else {
+            document.getElementById('riderLoginForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+        }
+    }
+
+    // SINGLE ADMIN LOGIN
+    window.loginAdmin = function() {
+        const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('adminPass').value;
+
+        if (email !== ALLOWED_ADMIN_EMAIL) {
+            alert('Sirf veerg12ly@gmail.com ko Admin access ki ijazat hai!');
+            return;
+        }
+        if (pass === currentAdminPassword) {
+            document.getElementById('adminPass').value = '';
+            hideAll();
+            document.getElementById('adminPanel').classList.remove('hidden');
+            renderAll();
+            renderRidersList();
+        } else {
+            alert('Ghalat Admin Password!');
+        }
+    }
+
+    // CHANGE ADMIN PASSWORD
+    window.changeAdminPassword = function() {
+        const newPass = document.getElementById('newAdminPass').value.trim();
+        if (newPass.length < 4) {
+            alert('Password kam az kam 4 huroof ka rakhein!');
+            return;
+        }
+        set(adminConfigRef, {
+            email: ALLOWED_ADMIN_EMAIL,
+            password: newPass
+        }).then(() => {
+            document.getElementById('newAdminPass').value = '';
+            alert('Admin Password kamyabi se tabdeel ho gaya hai!');
+        });
+    }
+
+    // ADMIN CREATES RIDER
+    window.createRider = function() {
+        const name = document.getElementById('newRiderName').value.trim();
+        const phone = document.getElementById('newRiderPhone').value.trim();
+        const riderId = document.getElementById('newRiderId').value.trim().toLowerCase();
+        const pass = document.getElementById('newRiderPass').value.trim();
+
+        if (!name || !phone || !riderId || !pass) {
+            alert('Rider ki tamam maloomat (Naam, Number, ID, Password) likhein!');
+            return;
+        }
+        if (riderId.includes('.') || riderId.includes('/') || riderId.includes(' ')) {
+            alert('Rider ID mein space ya dot (.) na dalein.');
+            return;
+        }
+
+        set(ref(db, 'swiftDropRiders/' + riderId), {
+            name: name,
+            phone: phone,
+            riderId: riderId,
+            password: pass
+        }).then(() => {
+            document.getElementById('newRiderName').value = '';
+            document.getElementById('newRiderPhone').value = '';
+            document.getElementById('newRiderId').value = '';
+            document.getElementById('newRiderPass').value = '';
+            alert('Rider "' + name + '" create ho gaya hai!');
+        });
+    }
+
+    window.deleteRider = function(riderId) {
+        if (confirm('Kya aap is rider ko delete karna chahte hain?')) {
+            remove(ref(db, 'swiftDropRiders/' + riderId));
+        }
+    }
+
+    // RIDER LOGIN
+    window.loginRider = function() {
+        const rId = document.getElementById('loginRiderId').value.trim().toLowerCase();
+        const rPass = document.getElementById('loginRiderPass').value.trim();
+
+        if (!rId || !rPass) {
+            alert('Rider ID aur Password dalein!');
+            return;
+        }
+
+        const rider = allRiders[rId];
+        if (rider && rider.password === rPass) {
+            currentLoggedRider = rider;
+            document.getElementById('loginRiderPass').value = '';
+            document.getElementById('loggedRiderInfo').innerText = `Active Rider: ${rider.name} (${rider.phone})`;
+            hideAll();
+            document.getElementById('riderPanel').classList.remove('hidden');
+            renderAll();
+        } else {
+            alert('Ghalat Rider ID ya Password! Admin se rabta karein.');
+        }
+    }
+
+    window.logoutStaff = function() {
+        currentLoggedRider = null;
+        goCustomerHome();
+    }
+
+    // CUSTOMER PLACES ORDER
     window.placeOrder = function() {
         const name = document.getElementById('custName').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
@@ -174,25 +340,33 @@
             items: items,
             status: 'Pending',
             rider: 'Not Assigned',
+            riderPhone: '',
             time: new Date().toLocaleTimeString()
         }).then(() => {
+            // Save order ID locally so customer sees their own orders clearly
+            let myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
+            myOrders.push(orderId);
+            localStorage.setItem('mySwiftOrders', JSON.stringify(myOrders));
+
             document.getElementById('custName').value = '';
             document.getElementById('custPhone').value = '';
             document.getElementById('custAddress').value = '';
             document.getElementById('custItems').value = '';
             alert('Order Live Ho Gaya Hai! Order ID: ' + orderId);
+            renderAll();
         }).catch(err => {
             alert('Error: ' + err.message);
         });
     }
 
+    // RIDER OR ADMIN UPDATES ORDER
     window.updateOrderStatus = function(firebaseKey, newStatus) {
-        const riderName = document.getElementById('riderNameInput').value.trim() || 'Swift Rider';
         const itemRef = ref(db, 'swiftDropOrders/' + firebaseKey);
-        
         let updates = { status: newStatus };
-        if (newStatus === 'Accepted') {
-            updates.rider = riderName;
+
+        if (newStatus === 'Accepted' && currentLoggedRider) {
+            updates.rider = currentLoggedRider.name;
+            updates.riderPhone = currentLoggedRider.phone;
         }
         update(itemRef, updates);
     }
@@ -217,19 +391,52 @@
         return 'bg-pending';
     }
 
+    function renderRidersList() {
+        const list = document.getElementById('adminRidersList');
+        if (!list) return;
+        const keys = Object.keys(allRiders);
+        if (keys.length === 0) {
+            list.innerHTML = '<small>Abhi koi rider add nahi kiya gaya.</small>';
+            return;
+        }
+        list.innerHTML = '';
+        keys.forEach(k => {
+            const r = allRiders[k];
+            list.innerHTML += `
+                <div style="background:white; padding:8px; margin:5px 0; border-radius:5px; border:1px solid #ddd; font-size:13px;">
+                    <b>${r.name}</b> (${r.phone})<br>
+                    ID: <code>${r.riderId}</code> | Pass: <code>${r.password}</code>
+                    <button class="btn-red" style="padding:4px 8px; font-size:12px; margin-top:5px;" onclick="deleteRider('${r.riderId}')">Remove Rider</button>
+                </div>`;
+        });
+    }
+
     function renderAll() {
+        // 1. Customer Orders View
         const custList = document.getElementById('customerOrdersList');
-        custList.innerHTML = allOrders.length === 0 ? '<p>Abhi koi order nahi hai.</p>' : '';
-        allOrders.forEach(o => {
+        const myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
+        const visibleCustOrders = myOrders.length > 0 ? allOrders.filter(o => myOrders.includes(o.id)) : allOrders;
+
+        custList.innerHTML = visibleCustOrders.length === 0 ? '<p>Abhi aap ka koi order nahi hai.</p>' : '';
+        visibleCustOrders.forEach(o => {
+            let riderInfoHtml = `<small><b>Rider:</b> Intezar karein (Assign ho raha hai...)</small>`;
+            if (o.rider && o.rider !== 'Not Assigned') {
+                riderInfoHtml = `
+                    <div class="rider-box">
+                        🏍️ <b>Rider Name:</b> ${o.rider}<br>
+                        📞 <b>Rider Number:</b> <a href="tel:${o.riderPhone}">${o.riderPhone || 'N/A'}</a>
+                    </div>`;
+            }
             custList.innerHTML += `
                 <div class="order-item">
                     <strong>${o.id}</strong> - <span class="badge ${getBadgeClass(o.status)}">${o.status}</span><br>
                     <small><b>Customer:</b> ${o.name}</small><br>
                     <small><b>Saman:</b> ${o.items}</small><br>
-                    <small><b>Rider:</b> ${o.rider}</small>
+                    ${riderInfoHtml}
                 </div>`;
         });
 
+        // 2. Rider Dashboard View
         const riderList = document.getElementById('riderOrdersList');
         riderList.innerHTML = allOrders.length === 0 ? '<p>Koi delivery order mojood nahi.</p>' : '';
         allOrders.forEach(o => {
@@ -238,43 +445,4 @@
                 actionBtn = `<button class="btn-blue" onclick="updateOrderStatus('${o.firebaseKey}', 'Accepted')">✅ Order Accept Karein</button>`;
             } else if (o.status === 'Accepted') {
                 actionBtn = `<button class="btn-blue" onclick="updateOrderStatus('${o.firebaseKey}', 'Picked Up')">📦 Saman Pick Kar Liya</button>`;
-            } else if (o.status === 'Picked Up') {
-                actionBtn = `<button class="btn-green" onclick="updateOrderStatus('${o.firebaseKey}', 'Delivered')">🏁 Delivered Mark Karein</button>`;
-            } else {
-                actionBtn = `<span style="color:green; font-weight:bold;">✔ Delivery Mukammal</span>`;
-            }
-
-            riderList.innerHTML += `
-                <div class="order-item">
-                    <strong>${o.id}</strong> - <span class="badge ${getBadgeClass(o.status)}">${o.status}</span><br>
-                    <b>Customer:</b> ${o.name} (<a href="tel:${o.phone}">${o.phone}</a>)<br>
-                    <b>Address:</b> ${o.address}<br>
-                    <b>Saman:</b> ${o.items}<br>
-                    ${actionBtn}
-                </div>`;
-        });
-
-        const adminList = document.getElementById('adminOrdersList');
-        adminList.innerHTML = allOrders.length === 0 ? '<p>System mein koi order nahi hai.</p>' : '';
-        allOrders.forEach(o => {
-            adminList.innerHTML += `
-                <div class="order-item">
-                    <strong>${o.id}</strong> (${o.time}) - <span class="badge ${getBadgeClass(o.status)}">${o.status}</span><br>
-                    <b>Customer:</b> ${o.name} | ${o.phone}<br>
-                    <b>Address:</b> ${o.address}<br>
-                    <b>Saman:</b> ${o.items}<br>
-                    <b>Rider:</b> ${o.rider}<br>
-                    <select onchange="updateOrderStatus('${o.firebaseKey}', this.value)">
-                        <option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option>
-                        <option value="Accepted" ${o.status==='Accepted'?'selected':''}>Accepted</option>
-                        <option value="Picked Up" ${o.status==='Picked Up'?'selected':''}>Picked Up</option>
-                        <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
-                    </select>
-                    <button class="btn-red" style="padding:6px;" onclick="deleteOrder('${o.firebaseKey}')">Delete Order</button>
-                </div>`;
-        });
-    }
-</script>
-
-</body>
-</html>
+           
