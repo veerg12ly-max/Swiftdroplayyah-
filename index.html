@@ -60,11 +60,9 @@
 
 <div class="container">
 
-    <!-- 1. DEFAULT CUSTOMER PANEL -->
     <div id="customerPanel" class="card">
         <h3>🛒 Naya Order Place Karein</h3>
 
-        <!-- Customer Gmail Login Section -->
         <div id="custAuthBox" style="background:#eef5ff; padding:10px; border-radius:8px; margin-bottom:10px; border:1px solid #b8daff;">
             <div id="custLoggedOut">
                 <p style="margin:0 0 6px 0; font-size:13px; color:#333;">Order karne ke liye apna Gmail account lagayein:</p>
@@ -80,7 +78,6 @@
         <input type="text" id="custName" placeholder="Apna Mukammal Naam Likhein">
         <input type="tel" id="custPhone" placeholder="Mobile Number (e.g. 0300-1234567)">
 
-        <!-- Live Map Location Picker -->
         <label style="font-size:13px; font-weight:bold; color:#ff5722;">📍 Delivery Location Select Karein (Center: Hospital Road, Layyah):</label>
         <button type="button" class="btn-blue" style="padding:9px; font-size:14px;" onclick="detectGPS()">📡 Meri Live GPS Location Lagayein</button>
         
@@ -102,7 +99,6 @@
         <div id="customerOrdersList"><p>Loading orders...</p></div>
     </div>
 
-    <!-- 2. STAFF LOGIN (RIDER & ADMIN) -->
     <div id="staffLoginPanel" class="card hidden">
         <div class="nav-bar">
             <h3>🔐 Staff Login</h3>
@@ -113,7 +109,6 @@
             <button type="button" class="btn-gray" onclick="switchTab('admin')">👑 Admin Login</button>
         </div>
 
-        <!-- Rider Login Form -->
         <div id="riderLoginForm">
             <h4>🏍️ Rider Login</h4>
             <input type="text" id="loginRiderId" placeholder="Rider ID (e.g. rider1)">
@@ -121,7 +116,6 @@
             <button type="button" class="btn-blue" onclick="loginRider()">Rider Dashboard Kholein</button>
         </div>
 
-        <!-- Admin Login Form -->
         <div id="adminLoginForm" class="hidden">
             <h4>👑 Admin Login</h4>
             <input type="email" id="adminEmail" placeholder="Admin Gmail">
@@ -130,7 +124,6 @@
         </div>
     </div>
 
-    <!-- 3. RIDER LIVE DASHBOARD -->
     <div id="riderPanel" class="card hidden">
         <div class="nav-bar">
             <div>
@@ -140,13 +133,11 @@
             <button type="button" class="btn-red" style="width:auto; padding:6px 12px;" onclick="logoutStaff()">Logout</button>
         </div>
 
-        <!-- Rider Active / Online Switch -->
         <div style="background:#f1f8e9; padding:10px; border-radius:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; border:1px solid #c5e1a5;">
             <span>Status: <b id="riderStatusText" class="online-badge">🟢 Online (Active)</b></span>
             <button type="button" id="btnToggleRiderStatus" class="btn-gray" style="width:auto; padding:6px 12px; font-size:13px; margin:0;" onclick="toggleRiderOnline()">Go Offline</button>
         </div>
 
-        <!-- Rider Summary Board -->
         <div class="stats-grid">
             <div class="stat-card"><b id="rStatDelivered">0</b><span>✅ Delivered Orders</span></div>
             <div class="stat-card"><b id="rStatRejected">0</b><span>❌ Rejected Orders</span></div>
@@ -158,7 +149,6 @@
         <div id="riderOrdersList"><p>Loading deliveries...</p></div>
     </div>
 
-    <!-- 4. ADMIN MASTER CONTROL PANEL -->
     <div id="adminPanel" class="card hidden">
         <div class="nav-bar">
             <h3>👑 Admin Master Control</h3>
@@ -166,7 +156,6 @@
         </div>
         <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Admin: <b id="adminDisplayEmail"></b></p>
 
-        <!-- Admin Master Analytics Board -->
         <h4>📊 Business & Riders Analytics Board</h4>
         <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
             <div class="stat-card"><b id="aStatTotal">0</b><span>📦 Total Orders</span></div>
@@ -177,20 +166,17 @@
             <div class="stat-card"><b id="aStatActiveRiders">0</b><span>🟢 Active Riders</span></div>
         </div>
 
-        <!-- Active Riders Live List -->
         <div style="background:#e8f5e9; padding:10px; border-radius:8px; margin-bottom:12px; border:1px solid #a5d6a7;">
             <h4 style="color:#2e7d32; margin-bottom:6px;">🟢 Active (Online) Riders</h4>
             <div id="adminActiveRidersBox"><small>Checking active riders...</small></div>
         </div>
 
-        <!-- Change Admin Password -->
         <details style="background:#f9f9f9; padding:10px; border-radius:6px; margin-bottom:12px; border:1px solid #ddd;">
             <summary style="font-weight:bold; cursor:pointer; color:#ff5722;">🔑 Admin Password Change Karein</summary>
             <input type="password" id="newAdminPass" placeholder="Naya Password Likhein">
             <button type="button" class="btn-gray" onclick="changeAdminPass()">Password Update Karein</button>
         </details>
 
-        <!-- Create New Rider -->
         <details style="background:#f0f8ff; padding:10px; border-radius:6px; margin-bottom:15px; border:1px solid #b8daff;">
             <summary style="font-weight:bold; cursor:pointer; color:#007bff;">➕ Naya Rider Create Karein & Record Dekhein</summary>
             <input type="text" id="newRiderName" placeholder="Rider ka Mukammal Naam">
@@ -212,9 +198,9 @@
 </div>
 
 <script>
-    var DB_HOST = "firebaseio.com";
-    var DB_BASE = window.location.protocol + "//" + DB_HOST;
-    var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
+    var DB_SUB = "swift-drop-layyah-69f21-default-rtdb";
+    var DB_BASE = window.location.protocol + "//" + DB_SUB + ".firebaseio.com";
+    var ALLOWED_ADMIN_EMAIL = "veerg12ly" + "@gmail.com";
 
     var currentAdminPassword = "admin123";
     var allOrders = [];
@@ -231,7 +217,6 @@
 
     document.getElementById('adminDisplayEmail').innerText = ALLOWED_ADMIN_EMAIL;
 
-    // --- 1. SOUND SYSTEM ---
     var soundEnabled = true;
     var audioCtx = null;
     var knownOrderStates = {};
@@ -282,7 +267,6 @@
         }
     };
 
-    // --- 2. INTERACTIVE LAYYAH MAP & FARE CALCULATOR ---
     function calculateHaversineKm(lat1, lon1, lat2, lon2) {
         var R = 6371;
         var dLat = (lat2 - lat1) * Math.PI / 180;
@@ -389,4 +373,21 @@
             updateLocationAndFare(pos.coords.latitude, pos.coords.longitude);
             alert("Live GPS Location set ho gayi hai! Fasla: " + currentDistanceKm + " km");
         }, function() {
-            alert("Mobile ki Location (GPS) on karein ya neeche map par tap karke pin l
+            alert("Mobile ki Location (GPS) on karein ya neeche map par tap karke pin lagayein.");
+        });
+    };
+
+    function updateCustAuthUI() {
+        if (customerEmail) {
+            document.getElementById('custLoggedOut').classList.add('hidden');
+            document.getElementById('custLoggedIn').classList.remove('hidden');
+            document.getElementById('custGmailDisplay').innerText = customerEmail;
+        } else {
+            document.getElementById('custLoggedOut').classList.remove('hidden');
+            document.getElementById('custLoggedIn').classList.add('hidden');
+        }
+    }
+    updateCustAuthUI();
+
+    window.manualGmailLogin = function() {
+        var 
