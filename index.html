@@ -7,8 +7,8 @@
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
-        header { background: #ff5722; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: relative; z-index: 100; }
-        .staff-btn { background: rgba(0,0,0,0.3); color: white; border: 1px solid rgba(255,255,255,0.5); padding: 8px 12px; border-radius: 5px; font-size: 13px; width: auto; margin: 0; cursor: pointer; }
+        header { background: #ff5722; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: relative; z-index: 999; }
+        .staff-btn { background: #222; color: white; border: 1px solid #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; width: auto; margin: 0; cursor: pointer; }
         .container { max-width: 500px; margin: 15px auto; padding: 12px; }
         .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
         h2, h3, h4 { margin-top: 0; color: #ff5722; }
@@ -33,15 +33,13 @@
         .tab-btns { display: flex; gap: 8px; margin-bottom: 12px; }
         .tab-btns button { margin: 0; }
     </style>
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
 </head>
 <body>
 
 <header>
     <span>🚚 Swift Drop Layyah</span>
-    <button type="button" id="headerStaffBtn" class="staff-btn" onclick="openPanel('staffLogin')">🔐 Staff Login</button>
-    <button type="button" id="headerHomeBtn" class="staff-btn hidden" onclick="goCustomerHome()">🛒 Customer View</button>
+    <button type="button" id="headerStaffBtn" class="staff-btn">🔐 Staff Login</button>
+    <button type="button" id="headerHomeBtn" class="staff-btn hidden">🛒 Customer View</button>
 </header>
 
 <div class="container">
@@ -53,7 +51,7 @@
         <input type="tel" id="custPhone" placeholder="Mobile Number (e.g. 0300-1234567)">
         <textarea id="custAddress" rows="2" placeholder="Mukammal Delivery Address (Layyah)"></textarea>
         <textarea id="custItems" rows="2" placeholder="Saman ki Tafseel (Kya mangwana hai?)"></textarea>
-        <button type="button" onclick="placeOrder()">✅ Order Confirm Karein</button>
+        <button type="button" id="btnPlaceOrder">✅ Order Confirm Karein</button>
 
         <hr style="margin:20px 0;">
         <h3><span class="live-dot"></span>Aap ke Live Orders</h3>
@@ -64,11 +62,11 @@
     <div id="staffLoginPanel" class="card hidden">
         <div class="nav-bar">
             <h3>🔐 Staff Login</h3>
-            <button type="button" class="btn-gray" style="width:auto; padding:6px 12px;" onclick="goCustomerHome()">Back</button>
+            <button type="button" id="btnBackHome" class="btn-gray" style="width:auto; padding:6px 12px;">Back</button>
         </div>
         <div class="tab-btns">
-            <button type="button" class="btn-blue" onclick="switchLoginTab('rider')">🏍️ Rider Login</button>
-            <button type="button" class="btn-gray" onclick="switchLoginTab('admin')">👑 Admin Login</button>
+            <button type="button" id="tabRider" class="btn-blue">🏍️ Rider Login</button>
+            <button type="button" id="tabAdmin" class="btn-gray">👑 Admin Login</button>
         </div>
 
         <!-- Rider Login Form -->
@@ -76,7 +74,7 @@
             <h4>🏍️ Rider Login (Admin ki di hui ID dalein)</h4>
             <input type="text" id="loginRiderId" placeholder="Rider ID (e.g. rider1)">
             <input type="password" id="loginRiderPass" placeholder="Rider Password">
-            <button type="button" class="btn-blue" onclick="loginRider()">Rider Dashboard Kholein</button>
+            <button type="button" id="btnLoginRider" class="btn-blue">Rider Dashboard Kholein</button>
         </div>
 
         <!-- Admin Login Form -->
@@ -84,7 +82,7 @@
             <h4>👑 Admin Login</h4>
             <input type="email" id="adminEmail" placeholder="Admin Gmail (veerg12ly@gmail.com)">
             <input type="password" id="adminPass" placeholder="Admin Password">
-            <button type="button" onclick="loginAdmin()">Admin Panel Kholein</button>
+            <button type="button" id="btnLoginAdmin">Admin Panel Kholein</button>
         </div>
     </div>
 
@@ -95,7 +93,7 @@
                 <h3 style="margin-bottom:2px;">🏍️ Rider Dashboard</h3>
                 <small id="loggedRiderInfo" style="color:#28a745; font-weight:bold;"></small>
             </div>
-            <button type="button" class="btn-red" style="width:auto; padding:6px 12px;" onclick="logoutStaff()">Logout</button>
+            <button type="button" id="btnRiderLogout" class="btn-red" style="width:auto; padding:6px 12px;">Logout</button>
         </div>
         <div id="riderOrdersList"><p>Loading deliveries...</p></div>
     </div>
@@ -104,7 +102,7 @@
     <div id="adminPanel" class="card hidden">
         <div class="nav-bar">
             <h3>👑 Admin Master Control</h3>
-            <button type="button" class="btn-red" style="width:auto; padding:6px 12px;" onclick="logoutStaff()">Logout</button>
+            <button type="button" id="btnAdminLogout" class="btn-red" style="width:auto; padding:6px 12px;">Logout</button>
         </div>
         <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Admin: <b>veerg12ly@gmail.com</b></p>
 
@@ -112,7 +110,7 @@
         <details style="background:#f9f9f9; padding:10px; border-radius:6px; margin-bottom:12px; border:1px solid #ddd;">
             <summary style="font-weight:bold; cursor:pointer; color:#ff5722;">🔑 Admin Password Change Karein</summary>
             <input type="password" id="newAdminPass" placeholder="Naya Password Likhein">
-            <button type="button" class="btn-gray" onclick="changeAdminPassword()">Password Update Karein</button>
+            <button type="button" id="btnChangePass" class="btn-gray">Password Update Karein</button>
         </details>
 
         <!-- Create New Rider -->
@@ -122,7 +120,7 @@
             <input type="tel" id="newRiderPhone" placeholder="Rider Mobile Number (e.g. 0300-1234567)">
             <input type="text" id="newRiderId" placeholder="Rider Login ID (e.g. ali123)">
             <input type="text" id="newRiderPass" placeholder="Rider Password">
-            <button type="button" class="btn-blue" onclick="createRider()">✅ Rider Save Karein</button>
+            <button type="button" id="btnCreateRider" class="btn-blue">✅ Rider Save Karein</button>
             <hr>
             <h4>Mojooda Riders List:</h4>
             <div id="adminRidersList"><small>Loading riders...</small></div>
@@ -130,53 +128,62 @@
 
         <hr>
         <h3>📦 Tamam Live Orders</h3>
-        <button type="button" class="btn-red" onclick="clearAllOrders()" style="margin-bottom:12px;">🗑️ Tamam Orders Delete Karein</button>
+        <button type="button" id="btnClearOrders" class="btn-red" style="margin-bottom:12px;">🗑️ Tamam Orders Delete Karein</button>
         <div id="adminOrdersList"><p>Loading all orders...</p></div>
     </div>
 
 </div>
 
 <script>
-    const firebaseConfig = {
-        databaseURL: "https://firebaseio.com"
-    };
+    // Direct Firebase REST API Base (No External Script Needed)
+    var DB_HOST = "firebaseio.com";
+    var DB_BASE = "https://" + DB_HOST;
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    const ordersRef = db.ref('swiftDropOrders');
-    const ridersRef = db.ref('swiftDropRiders');
-    const adminConfigRef = db.ref('swiftDropAdmin');
+    var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
+    var currentAdminPassword = "admin123";
+    var allOrders = [];
+    var allRiders = {};
+    var currentLoggedRider = null;
 
-    const ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
-    let currentAdminPassword = "admin123";
-    let allOrders = [];
-    let allRiders = {};
-    let currentLoggedRider = null;
-
-    adminConfigRef.on('value', function(snapshot) {
-        const val = snapshot.val();
-        if (val && val.password) {
-            currentAdminPassword = val.password;
-        } else {
-            adminConfigRef.set({ email: ALLOWED_ADMIN_EMAIL, password: currentAdminPassword });
+    function fbRequest(path, method, data) {
+        var opts = { method: method || "GET" };
+        if (data !== undefined) {
+            opts.headers = { "Content-Type": "application/json" };
+            opts.body = JSON.stringify(data);
         }
-    });
+        return fetch(DB_BASE + "/" + path + ".json", opts).then(function(r) {
+            return r.json();
+        });
+    }
 
-    ridersRef.on('value', function(snapshot) {
-        allRiders = snapshot.val() || {};
-        renderRidersList();
-    });
+    function syncDatabase() {
+        fbRequest("swiftDropAdmin").then(function(val) {
+            if (val && val.password) {
+                currentAdminPassword = val.password;
+            } else {
+                fbRequest("swiftDropAdmin", "PUT", { email: ALLOWED_ADMIN_EMAIL, password: currentAdminPassword });
+            }
+        }).catch(function() {});
 
-    ordersRef.on('value', function(snapshot) {
-        const data = snapshot.val();
-        allOrders = [];
-        if (data) {
-            Object.keys(data).forEach(function(key) {
-                allOrders.unshift(Object.assign({ firebaseKey: key }, data[key]));
-            });
-        }
-        renderAll();
-    });
+        fbRequest("swiftDropRiders").then(function(val) {
+            allRiders = val || {};
+            renderRidersList();
+        }).catch(function() {});
+
+        fbRequest("swiftDropOrders").then(function(data) {
+            allOrders = [];
+            if (data) {
+                Object.keys(data).forEach(function(key) {
+                    if (data[key]) {
+                        var item = data[key];
+                        item.firebaseKey = key;
+                        allOrders.unshift(item);
+                    }
+                });
+            }
+            renderAll();
+        }).catch(function() {});
+    }
 
     function hideAll() {
         document.getElementById('customerPanel').classList.add('hidden');
@@ -193,13 +200,11 @@
         renderAll();
     }
 
-    function openPanel(panel) {
+    function openStaffLogin() {
         hideAll();
         document.getElementById('headerStaffBtn').classList.add('hidden');
         document.getElementById('headerHomeBtn').classList.remove('hidden');
-        if (panel === 'staffLogin') {
-            document.getElementById('staffLoginPanel').classList.remove('hidden');
-        }
+        document.getElementById('staffLoginPanel').classList.remove('hidden');
     }
 
     function switchLoginTab(type) {
@@ -213,8 +218,8 @@
     }
 
     function loginAdmin() {
-        const email = document.getElementById('adminEmail').value.trim().toLowerCase();
-        const pass = document.getElementById('adminPass').value;
+        var email = document.getElementById('adminEmail').value.trim().toLowerCase();
+        var pass = document.getElementById('adminPass').value;
 
         if (email !== ALLOWED_ADMIN_EMAIL) {
             alert('Sirf veerg12ly@gmail.com ko Admin access ki ijazat hai!');
@@ -224,33 +229,33 @@
             document.getElementById('adminPass').value = '';
             hideAll();
             document.getElementById('adminPanel').classList.remove('hidden');
-            renderAll();
-            renderRidersList();
+            syncDatabase();
         } else {
             alert('Ghalat Admin Password!');
         }
     }
 
     function changeAdminPassword() {
-        const newPass = document.getElementById('newAdminPass').value.trim();
+        var newPass = document.getElementById('newAdminPass').value.trim();
         if (newPass.length < 4) {
             alert('Password kam az kam 4 huroof ka rakhein!');
             return;
         }
-        adminConfigRef.set({
+        fbRequest("swiftDropAdmin", "PUT", {
             email: ALLOWED_ADMIN_EMAIL,
             password: newPass
         }).then(function() {
+            currentAdminPassword = newPass;
             document.getElementById('newAdminPass').value = '';
             alert('Admin Password kamyabi se tabdeel ho gaya hai!');
         });
     }
 
     function createRider() {
-        const name = document.getElementById('newRiderName').value.trim();
-        const phone = document.getElementById('newRiderPhone').value.trim();
-        const riderId = document.getElementById('newRiderId').value.trim().toLowerCase();
-        const pass = document.getElementById('newRiderPass').value.trim();
+        var name = document.getElementById('newRiderName').value.trim();
+        var phone = document.getElementById('newRiderPhone').value.trim();
+        var riderId = document.getElementById('newRiderId').value.trim().toLowerCase();
+        var pass = document.getElementById('newRiderPass').value.trim();
 
         if (!name || !phone || !riderId || !pass) {
             alert('Rider ki tamam maloomat (Naam, Number, ID, Password) likhein!');
@@ -261,7 +266,7 @@
             return;
         }
 
-        db.ref('swiftDropRiders/' + riderId).set({
+        fbRequest("swiftDropRiders/" + riderId, "PUT", {
             name: name,
             phone: phone,
             riderId: riderId,
@@ -272,32 +277,33 @@
             document.getElementById('newRiderId').value = '';
             document.getElementById('newRiderPass').value = '';
             alert('Rider "' + name + '" create ho gaya hai!');
+            syncDatabase();
         });
     }
 
-    function deleteRider(riderId) {
+    window.deleteRider = function(riderId) {
         if (confirm('Kya aap is rider ko delete karna chahte hain?')) {
-            db.ref('swiftDropRiders/' + riderId).remove();
+            fbRequest("swiftDropRiders/" + riderId, "DELETE").then(syncDatabase);
         }
-    }
+    };
 
     function loginRider() {
-        const rId = document.getElementById('loginRiderId').value.trim().toLowerCase();
-        const rPass = document.getElementById('loginRiderPass').value.trim();
+        var rId = document.getElementById('loginRiderId').value.trim().toLowerCase();
+        var rPass = document.getElementById('loginRiderPass').value.trim();
 
         if (!rId || !rPass) {
             alert('Rider ID aur Password dalein!');
             return;
         }
 
-        const rider = allRiders[rId];
+        var rider = allRiders[rId];
         if (rider && rider.password === rPass) {
             currentLoggedRider = rider;
             document.getElementById('loginRiderPass').value = '';
             document.getElementById('loggedRiderInfo').innerText = 'Active Rider: ' + rider.name + ' (' + rider.phone + ')';
             hideAll();
             document.getElementById('riderPanel').classList.remove('hidden');
-            renderAll();
+            syncDatabase();
         } else {
             alert('Ghalat Rider ID ya Password! Admin se rabta karein.');
         }
@@ -309,20 +315,18 @@
     }
 
     function placeOrder() {
-        const name = document.getElementById('custName').value.trim();
-        const phone = document.getElementById('custPhone').value.trim();
-        const address = document.getElementById('custAddress').value.trim();
-        const items = document.getElementById('custItems').value.trim();
+        var name = document.getElementById('custName').value.trim();
+        var phone = document.getElementById('custPhone').value.trim();
+        var address = document.getElementById('custAddress').value.trim();
+        var items = document.getElementById('custItems').value.trim();
 
         if (!name || !phone || !address || !items) {
             alert('Meharbani karke tamam maloomat likhein!');
             return;
         }
 
-        const newOrderRef = ordersRef.push();
-        const orderId = 'SD-' + Math.floor(1000 + Math.random() * 9000);
-
-        newOrderRef.set({
+        var orderId = 'SD-' + Math.floor(1000 + Math.random() * 9000);
+        var newOrder = {
             id: orderId,
             name: name,
             phone: phone,
@@ -332,8 +336,10 @@
             rider: 'Not Assigned',
             riderPhone: '',
             time: new Date().toLocaleTimeString()
-        }).then(function() {
-            let myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
+        };
+
+        fbRequest("swiftDropOrders", "POST", newOrder).then(function() {
+            var myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
             myOrders.push(orderId);
             localStorage.setItem('mySwiftOrders', JSON.stringify(myOrders));
 
@@ -342,32 +348,30 @@
             document.getElementById('custAddress').value = '';
             document.getElementById('custItems').value = '';
             alert('Order Live Ho Gaya Hai! Order ID: ' + orderId);
-            renderAll();
+            syncDatabase();
         }).catch(function(err) {
             alert('Error: ' + err.message);
         });
     }
 
-    function updateOrderStatus(firebaseKey, newStatus) {
-        const itemRef = db.ref('swiftDropOrders/' + firebaseKey);
-        let updates = { status: newStatus };
-
+    window.updateOrderStatus = function(firebaseKey, newStatus) {
+        var updates = { status: newStatus };
         if (newStatus === 'Accepted' && currentLoggedRider) {
             updates.rider = currentLoggedRider.name;
             updates.riderPhone = currentLoggedRider.phone;
         }
-        itemRef.update(updates);
-    }
+        fbRequest("swiftDropOrders/" + firebaseKey, "PATCH", updates).then(syncDatabase);
+    };
 
-    function deleteOrder(firebaseKey) {
+    window.deleteOrder = function(firebaseKey) {
         if (confirm('Kya aap waqai ye order delete karna chahte hain?')) {
-            db.ref('swiftDropOrders/' + firebaseKey).remove();
+            fbRequest("swiftDropOrders/" + firebaseKey, "DELETE").then(syncDatabase);
         }
-    }
+    };
 
     function clearAllOrders() {
         if (confirm('Tamam orders ka live record khatam ho jayega. Confirm karein?')) {
-            ordersRef.remove();
+            fbRequest("swiftDropOrders", "DELETE").then(syncDatabase);
         }
     }
 
@@ -380,16 +384,16 @@
     }
 
     function renderRidersList() {
-        const list = document.getElementById('adminRidersList');
+        var list = document.getElementById('adminRidersList');
         if (!list) return;
-        const keys = Object.keys(allRiders);
+        var keys = Object.keys(allRiders);
         if (keys.length === 0) {
             list.innerHTML = '<small>Abhi koi rider add nahi kiya gaya.</small>';
             return;
         }
         list.innerHTML = '';
         keys.forEach(function(k) {
-            const r = allRiders[k];
+            var r = allRiders[k];
             list.innerHTML +=
                 '<div style="background:white; padding:8px; margin:5px 0; border-radius:5px; border:1px solid #ddd; font-size:13px;">' +
                 '<b>' + r.name + '</b> (' + r.phone + ')<br>' +
@@ -400,13 +404,13 @@
     }
 
     function renderAll() {
-        const custList = document.getElementById('customerOrdersList');
-        const myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
-        const visibleCustOrders = myOrders.length > 0 ? allOrders.filter(function(o) { return myOrders.indexOf(o.id) !== -1; }) : allOrders;
+        var custList = document.getElementById('customerOrdersList');
+        var myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
+        var visibleCustOrders = myOrders.length > 0 ? allOrders.filter(function(o) { return myOrders.indexOf(o.id) !== -1; }) : allOrders;
 
         custList.innerHTML = visibleCustOrders.length === 0 ? '<p>Abhi aap ka koi order nahi hai.</p>' : '';
         visibleCustOrders.forEach(function(o) {
-            let riderInfoHtml = '<small><b>Rider:</b> Intezar karein (Assign ho raha hai...)</small>';
+            var riderInfoHtml = '<small><b>Rider:</b> Intezar karein (Assign ho raha hai...)</small>';
             if (o.rider && o.rider !== 'Not Assigned') {
                 riderInfoHtml =
                     '<div class="rider-box">' +
@@ -423,15 +427,13 @@
                 '</div>';
         });
 
-        const riderList = document.getElementById('riderOrdersList');
+        var riderList = document.getElementById('riderOrdersList');
         riderList.innerHTML = allOrders.length === 0 ? '<p>Koi delivery order mojood nahi.</p>' : '';
         allOrders.forEach(function(o) {
-            let actionBtn = '';
+            var actionBtn = '';
             if (o.status === 'Pending') {
                 actionBtn = '<button type="button" class="btn-blue" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Accepted\')">✅ Order Accept Karein</button>';
             } else if (o.status === 'Accepted') {
                 actionBtn = '<button type="button" class="btn-blue" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Picked Up\')">📦 Saman Pick Kar Liya</button>';
             } else if (o.status === 'Picked Up') {
-                actionBtn = '<button type="button" class="btn-green" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Delivered\')">🏁 Delivered Mark Karein</button>';
-            } else {
-                actionBtn = '<span style="color:green; font-wei
+       
