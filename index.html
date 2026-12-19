@@ -3,43 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Swift Drop Home Delivery</title>
+    <title>Swift Drop Layyah - Home Delivery</title>
+    <!-- Free OpenStreetMap / Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com" />
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
-        header { background: #ff5722; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: relative; z-index: 999; }
-        .staff-btn { background: #222; color: white; border: 1px solid #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; width: auto; margin: 0; cursor: pointer; }
-        .container { max-width: 500px; margin: 15px auto; padding: 12px; }
+        header { background: #ff5722; color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: relative; z-index: 999; gap: 6px; }
+        .header-btns { display: flex; gap: 6px; align-items: center; }
+        .staff-btn { background: #222; color: white; border: 1px solid #fff; padding: 7px 11px; border-radius: 6px; font-size: 12px; width: auto; margin: 0; cursor: pointer; }
+        .sound-btn { background: #28a745; color: white; border: 1px solid #fff; padding: 7px 10px; border-radius: 6px; font-size: 12px; width: auto; margin: 0; cursor: pointer; }
+        .container { max-width: 520px; margin: 15px auto; padding: 12px; }
         .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
         h2, h3, h4 { margin-top: 0; color: #ff5722; }
         input, textarea, select, button { width: 100%; padding: 11px; margin: 7px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 15px; }
         button { background: #ff5722; color: white; border: none; font-weight: bold; cursor: pointer; }
-        button:active { opacity: 0.8; }
+        button:active { opacity: 0.85; }
         .btn-green { background: #28a745; }
         .btn-blue { background: #007bff; }
         .btn-red { background: #dc3545; }
         .btn-gray { background: #6c757d; }
+        .btn-google { background: #4285F4; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white; }
         .bg-pending { background: #ffc107; color: #000; }
+        .bg-assigned { background: #6f42c1; }
         .bg-accepted { background: #17a2b8; }
         .bg-picked { background: #007bff; }
         .bg-delivered { background: #28a745; }
+        .bg-rejected { background: #dc3545; }
         .hidden { display: none !important; }
-        .order-item { border-bottom: 1px solid #eee; padding: 12px 0; }
-        .order-item:last-child { border-bottom: none; }
+        .order-item { border: 1px solid #eee; padding: 12px; margin-bottom: 10px; border-radius: 8px; background: #fff; }
         .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .live-dot { height: 10px; width: 10px; background-color: #28a745; border-radius: 50%; display: inline-block; margin-right: 5px; }
         .rider-box { background: #e8f5e9; border-left: 4px solid #28a745; padding: 8px 10px; margin-top: 6px; border-radius: 4px; font-size: 14px; }
         .tab-btns { display: flex; gap: 8px; margin-bottom: 12px; }
         .tab-btns button { margin: 0; }
+        #map { height: 240px; width: 100%; border-radius: 8px; border: 2px solid #ff5722; margin: 8px 0; z-index: 1; }
+        .fare-box { background: #fff3e0; border: 1px dashed #ff5722; padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 14px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
+        .stat-card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 10px; text-align: center; }
+        .stat-card b { display: block; font-size: 18px; color: #ff5722; }
+        .stat-card span { font-size: 12px; color: #555; font-weight: bold; }
+        .online-badge { background: #28a745; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
+        .offline-badge { background: #dc3545; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
+        .flex-row { display: flex; gap: 6px; }
     </style>
 </head>
 <body>
 
 <header>
     <span>🚚 Swift Drop Layyah</span>
-    <button type="button" id="headerStaffBtn" class="staff-btn">🔐 Staff Login</button>
-    <button type="button" id="headerHomeBtn" class="staff-btn hidden">🛒 Customer View</button>
+    <div class="header-btns">
+        <button type="button" id="btnSoundToggle" class="sound-btn">🔔 Sound ON</button>
+        <button type="button" id="headerStaffBtn" class="staff-btn">🔐 Staff Login</button>
+        <button type="button" id="headerHomeBtn" class="staff-btn hidden">🛒 Customer View</button>
+    </div>
 </header>
 
 <div class="container">
@@ -47,9 +65,39 @@
     <!-- 1. DEFAULT CUSTOMER PANEL -->
     <div id="customerPanel" class="card">
         <h3>🛒 Naya Order Place Karein</h3>
+
+        <!-- Customer Gmail Login Section -->
+        <div id="custAuthBox" style="background:#eef5ff; padding:10px; border-radius:8px; margin-bottom:10px; border:1px solid #b8daff;">
+            <div id="custLoggedOut">
+                <p style="margin:0 0 6px 0; font-size:13px; color:#333;">Order karne ke liye apne Gmail se login karein:</p>
+                <button type="button" id="btnGoogleLogin" class="btn-google">🔵 Sign in with Gmail (Google)</button>
+                <details style="margin-top:6px; font-size:12px;">
+                    <summary style="cursor:pointer; color:#0056b3;">APK mein Google popup na khule to yahan click karein</summary>
+                    <input type="email" id="manualGmailInput" placeholder="Apna Gmail likhein (e.g. name@gmail.com)">
+                    <button type="button" id="btnManualGmail" class="btn-blue" style="padding:7px; font-size:13px;">Gmail Confirm Karein</button>
+                </details>
+            </div>
+            <div id="custLoggedIn" class="hidden" style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13px;">✅ Login: <b id="custGmailDisplay"></b></span>
+                <button type="button" id="btnCustLogout" class="btn-gray" style="width:auto; padding:4px 8px; font-size:12px; margin:0;">Logout</button>
+            </div>
+        </div>
+
         <input type="text" id="custName" placeholder="Apna Mukammal Naam Likhein">
         <input type="tel" id="custPhone" placeholder="Mobile Number (e.g. 0300-1234567)">
-        <textarea id="custAddress" rows="2" placeholder="Mukammal Delivery Address (Layyah)"></textarea>
+
+        <!-- Live Map Location Picker -->
+        <label style="font-size:13px; font-weight:bold; color:#ff5722;">📍 Delivery Location Map par Select Karein:</label>
+        <button type="button" id="btnDetectGPS" class="btn-blue" style="padding:8px; font-size:13px;">📡 Meri Live GPS Location Lagayein</button>
+        <div id="map"></div>
+        <small style="color:#666; display:block;">Map par tap karke pin ko apne ghar par set karein (Center: Hospital Road, Layyah).</small>
+
+        <div class="fare-box">
+            <div>📏 Hospital Road se Fasla: <b id="calcDistance">0.0</b> km</div>
+            <div>💰 Delivery Charges: <b id="calcCharges" style="color:#28a745; font-size:16px;">Rs. 100</b> <small>(5 km tak Rs. 100, baad mein Rs. 10/km)</small></div>
+        </div>
+
+        <textarea id="custAddress" rows="2" placeholder="Ghar ka Mukammal Pata / Gali Mohalla (Layyah)"></textarea>
         <textarea id="custItems" rows="2" placeholder="Saman ki Tafseel (Kya mangwana hai?)"></textarea>
         <button type="button" id="btnPlaceOrder">✅ Order Confirm Karein</button>
 
@@ -71,7 +119,7 @@
 
         <!-- Rider Login Form -->
         <div id="riderLoginForm">
-            <h4>🏍️ Rider Login (Admin ki di hui ID dalein)</h4>
+            <h4>🏍️ Rider Login</h4>
             <input type="text" id="loginRiderId" placeholder="Rider ID (e.g. rider1)">
             <input type="password" id="loginRiderPass" placeholder="Rider Password">
             <button type="button" id="btnLoginRider" class="btn-blue">Rider Dashboard Kholein</button>
@@ -95,6 +143,22 @@
             </div>
             <button type="button" id="btnRiderLogout" class="btn-red" style="width:auto; padding:6px 12px;">Logout</button>
         </div>
+
+        <!-- Rider Active / Online Switch -->
+        <div style="background:#f1f8e9; padding:10px; border-radius:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; border:1px solid #c5e1a5;">
+            <span>Status: <b id="riderStatusText" class="online-badge">🟢 Online (Active)</b></span>
+            <button type="button" id="btnToggleRiderStatus" class="btn-gray" style="width:auto; padding:6px 12px; font-size:13px; margin:0;">Go Offline</button>
+        </div>
+
+        <!-- Rider Summary Board -->
+        <div class="stats-grid">
+            <div class="stat-card"><b id="rStatDelivered">0</b><span>✅ Delivered Orders</span></div>
+            <div class="stat-card"><b id="rStatRejected">0</b><span>❌ Rejected Orders</span></div>
+            <div class="stat-card"><b id="rStatKm">0 km</b><span>🛣️ Total Distance</span></div>
+            <div class="stat-card"><b id="rStatCharges">Rs. 0</b><span>💰 Total Charges</span></div>
+        </div>
+
+        <h4>📦 Aap ke Assigned Orders</h4>
         <div id="riderOrdersList"><p>Loading deliveries...</p></div>
     </div>
 
@@ -106,6 +170,23 @@
         </div>
         <p style="font-size:13px; color:#666;"><span class="live-dot"></span>Admin: <b id="adminDisplayEmail"></b></p>
 
+        <!-- Admin Master Analytics Board -->
+        <h4>📊 Business & Riders Analytics Board</h4>
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="stat-card"><b id="aStatTotal">0</b><span>📦 Total Orders</span></div>
+            <div class="stat-card"><b id="aStatDelivered">0</b><span>✅ Delivered</span></div>
+            <div class="stat-card"><b id="aStatRejected">0</b><span>❌ Rejected</span></div>
+            <div class="stat-card"><b id="aStatKm">0 km</b><span>🛣️ Total KM</span></div>
+            <div class="stat-card"><b id="aStatCharges">Rs. 0</b><span>💰 Total Charges</span></div>
+            <div class="stat-card"><b id="aStatActiveRiders">0</b><span>🟢 Active Riders</span></div>
+        </div>
+
+        <!-- Active Riders Live List -->
+        <div style="background:#e8f5e9; padding:10px; border-radius:8px; margin-bottom:12px; border:1px solid #a5d6a7;">
+            <h4 style="color:#2e7d32; margin-bottom:6px;">🟢 Active (Online) Riders</h4>
+            <div id="adminActiveRidersBox"><small>Checking active riders...</small></div>
+        </div>
+
         <!-- Change Admin Password -->
         <details style="background:#f9f9f9; padding:10px; border-radius:6px; margin-bottom:12px; border:1px solid #ddd;">
             <summary style="font-weight:bold; cursor:pointer; color:#ff5722;">🔑 Admin Password Change Karein</summary>
@@ -114,383 +195,191 @@
         </details>
 
         <!-- Create New Rider -->
-        <details open style="background:#f0f8ff; padding:10px; border-radius:6px; margin-bottom:15px; border:1px solid #b8daff;">
-            <summary style="font-weight:bold; cursor:pointer; color:#007bff;">➕ Naya Rider Create Karein</summary>
+        <details style="background:#f0f8ff; padding:10px; border-radius:6px; margin-bottom:15px; border:1px solid #b8daff;">
+            <summary style="font-weight:bold; cursor:pointer; color:#007bff;">➕ Naya Rider Create Karein & Record Dekhein</summary>
             <input type="text" id="newRiderName" placeholder="Rider ka Mukammal Naam">
             <input type="tel" id="newRiderPhone" placeholder="Rider Mobile Number (e.g. 0300-1234567)">
             <input type="text" id="newRiderId" placeholder="Rider Login ID (e.g. ali123)">
             <input type="text" id="newRiderPass" placeholder="Rider Password">
             <button type="button" id="btnCreateRider" class="btn-blue">✅ Rider Save Karein</button>
             <hr>
-            <h4>Mojooda Riders List:</h4>
+            <h4>Tamam Riders & Unka Record:</h4>
             <div id="adminRidersList"><small>Loading riders...</small></div>
         </details>
 
         <hr>
-        <h3>📦 Tamam Live Orders</h3>
+        <h3>📦 Tamam Live Orders (Assign / Reject)</h3>
         <button type="button" id="btnClearOrders" class="btn-red" style="margin-bottom:12px;">🗑️ Tamam Orders Delete Karein</button>
         <div id="adminOrdersList"><p>Loading all orders...</p></div>
     </div>
 
 </div>
 
-<script>
-    var DB_HOST = "swift-drop-layyah-69f21-default-rtdb" + ".firebaseio.com";
-    var DB_BASE = "https://" + DB_HOST;
+<!-- Leaflet JS & Firebase Auth SDK -->
+<script src="https://unpkg.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 
-    var ALLOWED_ADMIN_EMAIL = "veerg12ly" + "@gmail.com";
+<script>
+    // Firebase Configuration
+    var firebaseConfig = {
+        authDomain: "firebaseapp.com",
+        databaseURL: "https://firebaseio.com",
+        projectId: "swift-drop-layyah-69f21"
+    };
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
+    var DB_BASE = "https://firebaseio.com";
+    var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
     var currentAdminPassword = "admin123";
     var allOrders = [];
     var allRiders = {};
     var currentLoggedRider = null;
+    var customerEmail = localStorage.getItem('swiftCustEmail') || '';
+
+    // --- SOUND NOTIFICATION SYSTEM (Web Audio API - Works Offline & in APK) ---
+    var soundEnabled = true;
+    var audioCtx = null;
+    var knownOrderStates = {};
+    var isFirstLoad = true;
+
+    function unlockAudio() {
+        if (!audioCtx) {
+            var AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+    document.body.addEventListener('click', unlockAudio, { once: true });
+
+    function playNotificationSound(type) {
+        if (!soundEnabled) return;
+        unlockAudio();
+        if (!audioCtx) return;
+
+        var now = audioCtx.currentTime;
+        var notes = type === 'urgent' ? [660, 880, 1100] : [523.25, 659.25];
+        notes.forEach(function(freq, idx) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.35, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.36);
+        });
+    }
+
+    document.getElementById('btnSoundToggle').addEventListener('click', function() {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+            this.innerText = "🔔 Sound ON";
+            this.style.background = "#28a745";
+            playNotificationSound('normal');
+        } else {
+            this.innerText = "🔕 Muted";
+            this.style.background = "#6c757d";
+        }
+    });
+
+    // Hospital Road / DHQ Hospital Layyah Coordinates
+    var HOSPITAL_ROAD_CENTER = [30.9710, 70.9567];
+    var selectedLat = HOSPITAL_ROAD_CENTER[0];
+    var selectedLng = HOSPITAL_ROAD_CENTER[1];
+    var currentDistanceKm = 0;
+    var currentDeliveryCharge = 100;
 
     document.getElementById('adminDisplayEmail').innerText = ALLOWED_ADMIN_EMAIL;
 
-    function fbRequest(path, method, data) {
-        var opts = { method: method || "GET" };
-        if (data !== undefined) {
-            opts.headers = { "Content-Type": "application/json" };
-            opts.body = JSON.stringify(data);
-        }
-        return fetch(DB_BASE + "/" + path + ".json", opts).then(function(r) {
-            return r.json();
-        });
+    // --- 1. MAP & DISTANCE CALCULATION ---
+    var map = L.map('map').setView(HOSPITAL_ROAD_CENTER, 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Center Marker (Hospital Road Layyah)
+    L.circleMarker(HOSPITAL_ROAD_CENTER, { color: 'blue', radius: 7 }).addTo(map).bindPopup("Hospital Road, Layyah (Center)");
+
+    // Draggable Delivery Pin
+    var deliveryMarker = L.marker(HOSPITAL_ROAD_CENTER, { draggable: true }).addTo(map).bindPopup("Delivery Location").openPopup();
+
+    function calculateHaversineKm(lat1, lon1, lat2, lon2) {
+        var R = 6371;
+        var dLat = (lat2 - lat1) * Math.PI / 180;
+        var dLon = (lon2 - lon1) * Math.PI / 180;
+        var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+        var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
     }
 
-    function syncDatabase() {
-        fbRequest("swiftDropAdmin").then(function(val) {
-            if (val && val.password) {
-                currentAdminPassword = val.password;
-            } else {
-                fbRequest("swiftDropAdmin", "PUT", { email: ALLOWED_ADMIN_EMAIL, password: currentAdminPassword });
-            }
-        }).catch(function() {});
+    function updateLocationAndFare(lat, lng) {
+        selectedLat = lat;
+        selectedLng = lng;
+        deliveryMarker.setLatLng([lat, lng]);
+        map.panTo([lat, lng]);
 
-        fbRequest("swiftDropRiders").then(function(val) {
-            allRiders = val || {};
-            renderRidersList();
-        }).catch(function() {});
+        var dist = calculateHaversineKm(HOSPITAL_ROAD_CENTER[0], HOSPITAL_ROAD_CENTER[1], lat, lng);
+        currentDistanceKm = parseFloat(dist.toFixed(1));
 
-        fbRequest("swiftDropOrders").then(function(data) {
-            allOrders = [];
-            if (data) {
-                Object.keys(data).forEach(function(key) {
-                    if (data[key]) {
-                        var item = data[key];
-                        item.firebaseKey = key;
-                        allOrders.unshift(item);
-                    }
-                });
-            }
-            renderAll();
-        }).catch(function() {});
-    }
-
-    function hideAll() {
-        document.getElementById('customerPanel').classList.add('hidden');
-        document.getElementById('staffLoginPanel').classList.add('hidden');
-        document.getElementById('riderPanel').classList.add('hidden');
-        document.getElementById('adminPanel').classList.add('hidden');
-    }
-
-    function goCustomerHome() {
-        hideAll();
-        document.getElementById('customerPanel').classList.remove('hidden');
-        document.getElementById('headerStaffBtn').classList.remove('hidden');
-        document.getElementById('headerHomeBtn').classList.add('hidden');
-        renderAll();
-    }
-
-    function openStaffLogin() {
-        hideAll();
-        document.getElementById('headerStaffBtn').classList.add('hidden');
-        document.getElementById('headerHomeBtn').classList.remove('hidden');
-        document.getElementById('staffLoginPanel').classList.remove('hidden');
-    }
-
-    function switchLoginTab(type) {
-        if (type === 'rider') {
-            document.getElementById('riderLoginForm').classList.remove('hidden');
-            document.getElementById('adminLoginForm').classList.add('hidden');
+        // 5 km tak Rs. 100, baad mein har km par +Rs. 10
+        if (currentDistanceKm <= 5) {
+            currentDeliveryCharge = 100;
         } else {
-            document.getElementById('riderLoginForm').classList.add('hidden');
-            document.getElementById('adminLoginForm').classList.remove('hidden');
+            var extraKm = Math.ceil(currentDistanceKm - 5);
+            currentDeliveryCharge = 100 + (extraKm * 10);
         }
+
+        document.getElementById('calcDistance').innerText = currentDistanceKm;
+        document.getElementById('calcCharges').innerText = "Rs. " + currentDeliveryCharge;
     }
 
-    function loginAdmin() {
-        var email = document.getElementById('adminEmail').value.trim().toLowerCase();
-        var pass = document.getElementById('adminPass').value;
+    map.on('click', function(e) {
+        updateLocationAndFare(e.latlng.lat, e.latlng.lng);
+    });
 
-        if (email !== ALLOWED_ADMIN_EMAIL) {
-            alert('Sirf ' + ALLOWED_ADMIN_EMAIL + ' ko Admin access ki ijazat hai!');
+    deliveryMarker.on('dragend', function() {
+        var pos = deliveryMarker.getLatLng();
+        updateLocationAndFare(pos.lat, pos.lng);
+    });
+
+    document.getElementById('btnDetectGPS').addEventListener('click', function() {
+        if (!navigator.geolocation) {
+            alert("Aapke mobile/browser mein GPS support nahi hai.");
             return;
         }
-        if (pass === currentAdminPassword) {
-            document.getElementById('adminPass').value = '';
-            hideAll();
-            document.getElementById('adminPanel').classList.remove('hidden');
-            syncDatabase();
+        navigator.geolocation.getCurrentPosition(function(pos) {
+            updateLocationAndFare(pos.coords.latitude, pos.coords.longitude);
+            alert("Live GPS Location set ho gayi hai!");
+        }, function() {
+            alert("Location on karein ya map par ungli se tap karke pin lagayein.");
+        });
+    });
+
+    // --- 2. CUSTOMER GMAIL AUTH ---
+    function updateCustAuthUI() {
+        if (customerEmail) {
+            document.getElementById('custLoggedOut').classList.add('hidden');
+            document.getElementById('custLoggedIn').classList.remove('hidden');
+            document.getElementById('custGmailDisplay').innerText = customerEmail;
         } else {
-            alert('Ghalat Admin Password!');
+            document.getElementById('custLoggedOut').classList.remove('hidden');
+            document.getElementById('custLoggedIn').classList.add('hidden');
         }
     }
+    updateCustAuthUI();
 
-    function changeAdminPassword() {
-        var newPass = document.getElementById('newAdminPass').value.trim();
-        if (newPass.length < 4) {
-            alert('Password kam az kam 4 huroof ka rakhein!');
-            return;
-        }
-        fbRequest("swiftDropAdmin", "PUT", {
-            email: ALLOWED_ADMIN_EMAIL,
-            password: newPass
-        }).then(function() {
-            currentAdminPassword = newPass;
-            document.getElementById('newAdminPass').value = '';
-            alert('Admin Password kamyabi se tabdeel ho gaya hai!');
-        });
-    }
-
-    function createRider() {
-        var name = document.getElementById('newRiderName').value.trim();
-        var phone = document.getElementById('newRiderPhone').value.trim();
-        var riderId = document.getElementById('newRiderId').value.trim().toLowerCase();
-        var pass = document.getElementById('newRiderPass').value.trim();
-
-        if (!name || !phone || !riderId || !pass) {
-            alert('Rider ki tamam maloomat (Naam, Number, ID, Password) likhein!');
-            return;
-        }
-        if (riderId.indexOf('.') !== -1 || riderId.indexOf('/') !== -1 || riderId.indexOf(' ') !== -1) {
-            alert('Rider ID mein space ya dot (.) na dalein.');
-            return;
-        }
-
-        fbRequest("swiftDropRiders/" + riderId, "PUT", {
-            name: name,
-            phone: phone,
-            riderId: riderId,
-            password: pass
-        }).then(function() {
-            document.getElementById('newRiderName').value = '';
-            document.getElementById('newRiderPhone').value = '';
-            document.getElementById('newRiderId').value = '';
-            document.getElementById('newRiderPass').value = '';
-            alert('Rider "' + name + '" create ho gaya hai!');
-            syncDatabase();
-        });
-    }
-
-    window.deleteRider = function(riderId) {
-        if (confirm('Kya aap is rider ko delete karna chahte hain?')) {
-            fbRequest("swiftDropRiders/" + riderId, "DELETE").then(syncDatabase);
-        }
-    };
-
-    function loginRider() {
-        var rId = document.getElementById('loginRiderId').value.trim().toLowerCase();
-        var rPass = document.getElementById('loginRiderPass').value.trim();
-
-        if (!rId || !rPass) {
-            alert('Rider ID aur Password dalein!');
-            return;
-        }
-
-        var rider = allRiders[rId];
-        if (rider && rider.password === rPass) {
-            currentLoggedRider = rider;
-            document.getElementById('loginRiderPass').value = '';
-            document.getElementById('loggedRiderInfo').innerText = 'Active Rider: ' + rider.name + ' (' + rider.phone + ')';
-            hideAll();
-            document.getElementById('riderPanel').classList.remove('hidden');
-            syncDatabase();
-        } else {
-            alert('Ghalat Rider ID ya Password! Admin se rabta karein.');
-        }
-    }
-
-    function logoutStaff() {
-        currentLoggedRider = null;
-        goCustomerHome();
-    }
-
-    function placeOrder() {
-        var name = document.getElementById('custName').value.trim();
-        var phone = document.getElementById('custPhone').value.trim();
-        var address = document.getElementById('custAddress').value.trim();
-        var items = document.getElementById('custItems').value.trim();
-
-        if (!name || !phone || !address || !items) {
-            alert('Meharbani karke tamam maloomat likhein!');
-            return;
-        }
-
-        var orderId = 'SD-' + Math.floor(1000 + Math.random() * 9000);
-        var newOrder = {
-            id: orderId,
-            name: name,
-            phone: phone,
-            address: address,
-            items: items,
-            status: 'Pending',
-            rider: 'Not Assigned',
-            riderPhone: '',
-            time: new Date().toLocaleTimeString()
-        };
-
-        fbRequest("swiftDropOrders", "POST", newOrder).then(function() {
-            var myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
-            myOrders.push(orderId);
-            localStorage.setItem('mySwiftOrders', JSON.stringify(myOrders));
-
-            document.getElementById('custName').value = '';
-            document.getElementById('custPhone').value = '';
-            document.getElementById('custAddress').value = '';
-            document.getElementById('custItems').value = '';
-            alert('Order Live Ho Gaya Hai! Order ID: ' + orderId);
-            syncDatabase();
-        }).catch(function(err) {
-            alert('Error: ' + err.message);
-        });
-    }
-
-    window.updateOrderStatus = function(firebaseKey, newStatus) {
-        var updates = { status: newStatus };
-        if (newStatus === 'Accepted' && currentLoggedRider) {
-            updates.rider = currentLoggedRider.name;
-            updates.riderPhone = currentLoggedRider.phone;
-        }
-        fbRequest("swiftDropOrders/" + firebaseKey, "PATCH", updates).then(syncDatabase);
-    };
-
-    window.deleteOrder = function(firebaseKey) {
-        if (confirm('Kya aap waqai ye order delete karna chahte hain?')) {
-            fbRequest("swiftDropOrders/" + firebaseKey, "DELETE").then(syncDatabase);
-        }
-    };
-
-    function clearAllOrders() {
-        if (confirm('Tamam orders ka live record khatam ho jayega. Confirm karein?')) {
-            fbRequest("swiftDropOrders", "DELETE").then(syncDatabase);
-        }
-    }
-
-    function getBadgeClass(status) {
-        if (status === 'Pending') return 'bg-pending';
-        if (status === 'Accepted') return 'bg-accepted';
-        if (status === 'Picked Up') return 'bg-picked';
-        if (status === 'Delivered') return 'bg-delivered';
-        return 'bg-pending';
-    }
-
-    function renderRidersList() {
-        var list = document.getElementById('adminRidersList');
-        if (!list) return;
-        var keys = Object.keys(allRiders);
-        if (keys.length === 0) {
-            list.innerHTML = '<small>Abhi koi rider add nahi kiya gaya.</small>';
-            return;
-        }
-        list.innerHTML = '';
-        keys.forEach(function(k) {
-            var r = allRiders[k];
-            list.innerHTML +=
-                '<div style="background:white; padding:8px; margin:5px 0; border-radius:5px; border:1px solid #ddd; font-size:13px;">' +
-                '<b>' + r.name + '</b> (' + r.phone + ')<br>' +
-                'ID: <code>' + r.riderId + '</code> | Pass: <code>' + r.password + '</code>' +
-                '<button type="button" class="btn-red" style="padding:4px 8px; font-size:12px; margin-top:5px;" onclick="deleteRider(\'' + r.riderId + '\')">Remove Rider</button>' +
-                '</div>';
-        });
-    }
-
-    function renderAll() {
-        var custList = document.getElementById('customerOrdersList');
-        var myOrders = JSON.parse(localStorage.getItem('mySwiftOrders') || '[]');
-        var visibleCustOrders = myOrders.length > 0 ? allOrders.filter(function(o) { return myOrders.indexOf(o.id) !== -1; }) : allOrders;
-
-        custList.innerHTML = visibleCustOrders.length === 0 ? '<p>Abhi aap ka koi order nahi hai.</p>' : '';
-        visibleCustOrders.forEach(function(o) {
-            var riderInfoHtml = '<small><b>Rider:</b> Intezar karein (Assign ho raha hai...)</small>';
-            if (o.rider && o.rider !== 'Not Assigned') {
-                riderInfoHtml =
-                    '<div class="rider-box">' +
-                    '🏍️ <b>Rider Name:</b> ' + o.rider + '<br>' +
-                    '📞 <b>Rider Number:</b> <a href="tel:' + o.riderPhone + '">' + (o.riderPhone || 'N/A') + '</a>' +
-                    '</div>';
-            }
-            custList.innerHTML +=
-                '<div class="order-item">' +
-                '<strong>' + o.id + '</strong> - <span class="badge ' + getBadgeClass(o.status) + '">' + o.status + '</span><br>' +
-                '<small><b>Customer:</b> ' + o.name + '</small><br>' +
-                '<small><b>Saman:</b> ' + o.items + '</small><br>' +
-                riderInfoHtml +
-                '</div>';
-        });
-
-        var riderList = document.getElementById('riderOrdersList');
-        riderList.innerHTML = allOrders.length === 0 ? '<p>Koi delivery order mojood nahi.</p>' : '';
-        allOrders.forEach(function(o) {
-            var actionBtn = '';
-            if (o.status === 'Pending') {
-                actionBtn = '<button type="button" class="btn-blue" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Accepted\')">✅ Order Accept Karein</button>';
-            } else if (o.status === 'Accepted') {
-                actionBtn = '<button type="button" class="btn-blue" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Picked Up\')">📦 Saman Pick Kar Liya</button>';
-            } else if (o.status === 'Picked Up') {
-                actionBtn = '<button type="button" class="btn-green" onclick="updateOrderStatus(\'' + o.firebaseKey + '\', \'Delivered\')">🏁 Delivered Mark Karein</button>';
-            } else {
-                actionBtn = '<span style="color:green; font-weight:bold;">✔ Delivery Mukammal</span>';
-            }
-
-            riderList.innerHTML +=
-                '<div class="order-item">' +
-                '<strong>' + o.id + '</strong> - <span class="badge ' + getBadgeClass(o.status) + '">' + o.status + '</span><br>' +
-                '<b>Customer:</b> ' + o.name + ' (<a href="tel:' + o.phone + '">' + o.phone + '</a>)<br>' +
-                '<b>Address:</b> ' + o.address + '<br>' +
-                '<b>Saman:</b> ' + o.items + '<br>' +
-                '<small><b>Assigned Rider:</b> ' + o.rider + (o.riderPhone ? ' (' + o.riderPhone + ')' : '') + '</small><br>' +
-                actionBtn +
-                '</div>';
-        });
-
-        var adminList = document.getElementById('adminOrdersList');
-        adminList.innerHTML = allOrders.length === 0 ? '<p>System mein koi order nahi hai.</p>' : '';
-        allOrders.forEach(function(o) {
-            adminList.innerHTML +=
-                '<div class="order-item">' +
-                '<strong>' + o.id + '</strong> (' + o.time + ') - <span class="badge ' + getBadgeClass(o.status) + '">' + o.status + '</span><br>' +
-                '<b>Customer:</b> ' + o.name + ' | ' + o.phone + '<br>' +
-                '<b>Address:</b> ' + o.address + '<br>' +
-                '<b>Saman:</b> ' + o.items + '<br>' +
-                '<b>Rider:</b> ' + o.rider + ' (' + (o.riderPhone || 'No Number') + ')<br>' +
-                '<select onchange="updateOrderStatus(\'' + o.firebaseKey + '\', this.value)">' +
-                '<option value="Pending"' + (o.status === 'Pending' ? ' selected' : '') + '>Pending</option>' +
-                '<option value="Accepted"' + (o.status === 'Accepted' ? ' selected' : '') + '>Accepted</option>' +
-                '<option value="Picked Up"' + (o.status === 'Picked Up' ? ' selected' : '') + '>Picked Up</option>' +
-                '<option value="Delivered"' + (o.status === 'Delivered' ? ' selected' : '') + '>Delivered</option>' +
-                '</select>' +
-                '<button type="button" class="btn-red" style="padding:6px;" onclick="deleteOrder(\'' + o.firebaseKey + '\')">Delete Order</button>' +
-                '</div>';
-        });
-    }
-
-    document.getElementById('headerStaffBtn').addEventListener('click', openStaffLogin);
-    document.getElementById('headerHomeBtn').addEventListener('click', goCustomerHome);
-    document.getElementById('btnBackHome').addEventListener('click', goCustomerHome);
-    document.getElementById('tabRider').addEventListener('click', function() { switchLoginTab('rider'); });
-    document.getElementById('tabAdmin').addEventListener('click', function() { switchLoginTab('admin'); });
-    document.getElementById('btnPlaceOrder').addEventListener('click', placeOrder);
-    document.getElementById('btnLoginRider').addEventListener('click', loginRider);
-    document.getElementById('btnLoginAdmin').addEventListener('click', loginAdmin);
-    document.getElementById('btnRiderLogout').addEventListener('click', logoutStaff);
-    document.getElementById('btnAdminLogout').addEventListener('click', logoutStaff);
-    document.getElementById('btnChangePass').addEventListener('click', changeAdminPassword);
-    document.getElementById('btnCreateRider').addEventListener('click', createRider);
-    document.getElementById('btnClearOrders').addEventListener('click', clearAllOrders);
-
-    syncDatabase();
-    setInterval(syncDatabase, 4000);
-</script>
-
-</body>
-</html>
+    document.getElementById('btnGoogleLogin').addEventListener('click', function() {
+        var provider = new firebase.auth.GoogleAuthProvider();
+        firebase.auth().signInWithPopup(provider).then(function(result) {
+            customerEmail = result.user.email;
+            localStorage.setItem('swiftCustEmail', customerEmail);
+            if (result.user.displayN
