@@ -90,6 +90,7 @@
         <h3>Aap ke Live Orders</h3>
         <div id="customerOrdersList"><p>Loading...</p></div>
     </div>
+
     <div id="staffLoginPanel" class="card hidden">
         <div class="nav-bar">
             <h3>🔐 Staff Login</h3>
@@ -298,7 +299,6 @@ function initLiveMap() {
         setLoc(e.latlng.lat, e.latlng.lng, false);
     });
 }
-
 function setLoc(lat, lng, autoFillAddr) {
     selectedLat = parseFloat(lat.toFixed(5));
     selectedLng = parseFloat(lng.toFixed(5));
@@ -373,6 +373,7 @@ window.autoSearchAddress = function() {
 
 initLiveMap();
 detectGPS(true);
+
 function updateAuthUI() {
     document.getElementById('custLoggedOut').classList.toggle('hidden', !!customerEmail);
     document.getElementById('custLoggedIn').classList.toggle('hidden', !customerEmail);
@@ -454,7 +455,6 @@ function syncDB() {
         renderAll();
     }).catch(function(){ renderAll(); });
 }
-
 window.goCustomerHome = function() {
     hideAll(); document.getElementById('customerPanel').classList.remove('hidden');
     document.getElementById('headerStaffBtn').classList.remove('hidden'); document.getElementById('headerHomeBtn').classList.add('hidden');
@@ -600,7 +600,7 @@ function renderAll() {
         if (o.status==='Assigned') b = '<div class="flex-row"><button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Accepted\')">✅ Accept</button><button class="btn-red" onclick="setStatus(\''+o.firebaseKey+'\',\'Rejected\',\'Rider\')">❌ Reject</button></div>';
         else if (o.status==='Accepted') b = '<button class="btn-blue" onclick="setStatus(\''+o.firebaseKey+'\',\'Picked Up\')">📦 Picked Up</button>';
         else if (o.status==='Picked Up') b = '<button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Delivered\')">🏁 Delivered</button>';
-        var mapBtn = (o.lat && o.lng) ? '<br><a href="https://google.com+'" target="_blank" style="display:inline-block;margin-top:4px;font-size:12px;color:#007bff;font-weight:bold;">📍 Customer Location Map Kholen</a>' : '';
+        var mapBtn = (o.lat && o.lng) ? '<br><a href="https://google.com' + o.lat + ',' + o.lng + '" target="_blank" style="display:inline-block;margin-top:4px;font-size:12px;color:#007bff;font-weight:bold;">📍 Customer Location Map Kholen</a>' : '';
         rl.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br>'+o.name+' ('+o.phone+')<br>'+o.address+mapBtn+'<br>'+o.items+' | Rs.'+o.charges+b+'</div>';
     });
 
