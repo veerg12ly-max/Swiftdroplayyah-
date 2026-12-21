@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift Drop Layyah</title>
+    <link rel="stylesheet" href="https://unpkg.com" />
+    <script src="https://unpkg.com"></script>
     <style>
         * { box-sizing: border-box; font-family: sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
@@ -14,7 +16,7 @@
         .stop-ring-btn { background: #dc3545; color: white; border: 2px solid #fff; padding: 7px 10px; border-radius: 6px; font-size: 12px; width: auto; margin: 0; cursor: pointer; animation: pulse 0.8s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
         .container { max-width: 520px; margin: 12px auto; padding: 10px; position: relative; z-index: 1; }
-        .card { background: rgba(255, 255, 255, 0.88); padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 12px; }
+        .card { background: rgba(255, 255, 255, 0.92); padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 12px; }
         h3, h4 { margin-top: 0; color: #ff5722; }
         input, textarea, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
         button { background: #ff5722; color: white; border: none; font-weight: bold; cursor: pointer; }
@@ -31,19 +33,18 @@
         .bg-delivered { background: #28a745; }
         .bg-rejected { background: #dc3545; }
         .hidden { display: none !important; }
-        .order-item { border: 1px solid #eee; padding: 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.75); }
+        .order-item { border: 1px solid #eee; padding: 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.85); }
         .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .rider-box { background: #e8f5e9; border-left: 4px solid #28a745; padding: 8px; margin-top: 5px; font-size: 13px; }
         .tab-btns { display: flex; gap: 6px; margin-bottom: 10px; }
-        .fare-box { background: rgba(255, 243, 224, 0.92); border: 1px dashed #ff5722; padding: 8px; border-radius: 6px; margin: 6px 0; font-size: 13px; }
+        .fare-box { background: rgba(255, 243, 224, 0.95); border: 1px dashed #ff5722; padding: 8px; border-radius: 6px; margin: 6px 0; font-size: 13px; }
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
-        .stat-card { background: rgba(248, 249, 250, 0.92); border: 1px solid #ddd; border-radius: 6px; padding: 8px; text-align: center; }
+        .stat-card { background: rgba(248, 249, 250, 0.95); border: 1px solid #ddd; border-radius: 6px; padding: 8px; text-align: center; }
         .stat-card b { display: block; font-size: 16px; color: #ff5722; }
         .stat-card span { font-size: 11px; color: #555; }
         .online-badge { background: #28a745; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; }
         .offline-badge { background: #dc3545; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; }
         .flex-row { display: flex; gap: 5px; }
-        #layyahRadar { width: 100%; height: 200px; background: #e8f4f8; border: 2px solid #ff5722; border-radius: 8px; display: block; margin: 6px 0; }
+        #liveMap { width: 100%; height: 240px; border: 2px solid #ff5722; border-radius: 8px; margin: 6px 0; z-index: 1; }
     </style>
 </head>
 <body>
@@ -62,7 +63,7 @@
 <div class="container">
     <div id="customerPanel" class="card">
         <h3>🛒 Naya Order Place Karein</h3>
-        <div style="background:rgba(238,245,255,0.92); padding:8px; border-radius:6px; margin-bottom:8px;">
+        <div style="background:rgba(238,245,255,0.95); padding:8px; border-radius:6px; margin-bottom:8px;">
             <div id="custLoggedOut">
                 <input type="email" id="manualGmailInput" placeholder="Apna Gmail likhein (e.g. ali@gmail.com)">
                 <button type="button" class="btn-google" onclick="manualGmailLogin()">🔵 Continue with Gmail</button>
@@ -74,21 +75,21 @@
         </div>
         <input type="text" id="custName" placeholder="Apna Mukammal Naam">
         <input type="tel" id="custPhone" placeholder="Mobile Number (0300-1234567)">
-        <button type="button" class="btn-blue" onclick="detectGPS()">📡 Meri Live GPS Location Lagayein</button>
-        <canvas id="layyahRadar" width="440" height="200"></canvas>
+        <button type="button" class="btn-blue" onclick="detectGPS(false)">📡 Meri Live GPS Location Lagayein</button>
+        <div id="gpsStatusText" style="font-size:12px; color:#007bff; font-weight:bold; margin-top:4px;">🛰️ Live GPS location check ho rahi hai...</div>
+        <div id="liveMap"></div>
         <div class="fare-box">
             <div>📍 Pin: <b id="coordDisplay">30.9710, 70.9567</b></div>
             <div>📏 Hospital Road se Fasla: <b id="calcDistance">0.0</b> km</div>
-            <div>💰 Delivery Charges: <b id="calcCharges" style="color:#28a745;">Rs. 100</b></div>
+            <div>💰 Delivery Charges: <b id="calcCharges" style="color:#28a745; font-size:15px;">Rs. 100</b></div>
         </div>
-        <textarea id="custAddress" rows="2" placeholder="Ghar ka Mukammal Pata (Layyah)"></textarea>
+        <textarea id="custAddress" oninput="autoSearchAddress()" rows="2" placeholder="Ghar ka Mukammal Pata likhein (e.g. College Road, Layyah)"></textarea>
         <textarea id="custItems" rows="2" placeholder="Saman ki Tafseel"></textarea>
         <button type="button" onclick="placeOrder()">✅ Order Confirm Karein</button>
         <hr>
         <h3>Aap ke Live Orders</h3>
         <div id="customerOrdersList"><p>Loading...</p></div>
     </div>
-
     <div id="staffLoginPanel" class="card hidden">
         <div class="nav-bar">
             <h3>🔐 Staff Login</h3>
@@ -194,6 +195,9 @@ var ringInterval = null;
 var ringTimeout = null;
 var knownOrderStates = {};
 var isFirstLoad = true;
+var liveMap = null;
+var customerMarker = null;
+var searchTimer = null;
 
 document.getElementById('adminDisplayEmail').innerText = ALLOWED_ADMIN_EMAIL;
 
@@ -273,50 +277,102 @@ function calcKm(lat1, lon1, lat2, lon2) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
-function drawMap() {
-    var c = document.getElementById('layyahRadar');
-    if (!c) return;
-    var ctx = c.getContext('2d'), w = c.width, h = c.height, cx = w/2, cy = h/2;
-    ctx.fillStyle = "#eef6f9"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
-    ctx.strokeStyle = "#28a745"; ctx.lineWidth = 2; ctx.setLineDash([4,4]);
-    ctx.beginPath(); ctx.arc(cx, cy, 50, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "#007bff"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#333"; ctx.font = "11px sans-serif"; ctx.fillText("Hospital Road Layyah", cx + 8, cy + 4);
-    var px = Math.max(15, Math.min(w-15, cx + (selectedLng - CENTER_LNG)*1200));
-    var py = Math.max(15, Math.min(h-15, cy - (selectedLat - CENTER_LAT)*1200));
-    ctx.strokeStyle = "#ff5722"; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
-    ctx.fillStyle = "#dc3545"; ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI*2); ctx.fill();
+function initLiveMap() {
+    if (liveMap) { setTimeout(function(){ liveMap.invalidateSize(); }, 200); return; }
+    if (typeof L === 'undefined') return;
+    liveMap = L.map('liveMap').setView([CENTER_LAT, CENTER_LNG], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(liveMap);
+    L.circle([CENTER_LAT, CENTER_LNG], {
+        color: '#28a745', fillColor: '#28a745', fillOpacity: 0.1, radius: 5000
+    }).addTo(liveMap);
+    customerMarker = L.marker([CENTER_LAT, CENTER_LNG], { draggable: true }).addTo(liveMap);
+    customerMarker.on('dragend', function() {
+        var p = customerMarker.getLatLng();
+        document.getElementById('gpsStatusText').innerText = "📍 Pin set kar di gayi hai";
+        setLoc(p.lat, p.lng, false);
+    });
+    liveMap.on('click', function(e) {
+        document.getElementById('gpsStatusText').innerText = "📍 Pin set kar di gayi hai";
+        setLoc(e.latlng.lat, e.latlng.lng, false);
+    });
 }
 
-function setLoc(lat, lng) {
+function setLoc(lat, lng, autoFillAddr) {
     selectedLat = parseFloat(lat.toFixed(5));
     selectedLng = parseFloat(lng.toFixed(5));
     currentDistanceKm = parseFloat(calcKm(CENTER_LAT, CENTER_LNG, selectedLat, selectedLng).toFixed(1));
-    currentDeliveryCharge = currentDistanceKm <= 5 ? 100 : 100 + (Math.ceil(currentDistanceKm - 5) * 10);
+    if (currentDistanceKm <= 5.0) {
+        currentDeliveryCharge = 100;
+    } else {
+        currentDeliveryCharge = Math.round(100 + ((currentDistanceKm - 5.0) * 10));
+    }
     document.getElementById('coordDisplay').innerText = selectedLat + ", " + selectedLng;
-    document.getElementById('calcDistance').innerText = currentDistanceKm;
+    document.getElementById('calcDistance').innerText = currentDistanceKm.toFixed(1);
     document.getElementById('calcCharges').innerText = "Rs. " + currentDeliveryCharge;
-    drawMap();
+    if (liveMap && customerMarker) {
+        customerMarker.setLatLng([selectedLat, selectedLng]);
+        liveMap.setView([selectedLat, selectedLng], 15);
+    }
+    if (autoFillAddr) {
+        fetch("https://openstreetmap.org" + selectedLat + "&lon=" + selectedLng)
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                var box = document.getElementById('custAddress');
+                if (d && d.display_name && !box.value.trim()) {
+                    box.value = d.display_name.split(',').slice(0, 3).join(',');
+                }
+            }).catch(function(){});
+    }
 }
 
-document.getElementById('layyahRadar').onclick = function(e) {
-    var r = this.getBoundingClientRect();
-    var x = (e.clientX - r.left) * (this.width / r.width);
-    var y = (e.clientY - r.top) * (this.height / r.height);
-    setLoc(CENTER_LAT - ((y - this.height/2)/1200), CENTER_LNG + ((x - this.width/2)/1200));
-};
-drawMap();
-
-window.detectGPS = function() {
-    if (!navigator.geolocation) { alert("GPS support nahi hai."); return; }
+window.detectGPS = function(isSilent) {
+    var st = document.getElementById('gpsStatusText');
+    if (!navigator.geolocation) {
+        if (!isSilent) alert("GPS support nahi hai.");
+        st.innerText = "⚠️ GPS nahi mila — Neeche pata likhein ya map par tap karein";
+        return;
+    }
+    st.innerText = "🛰️ Aapki live location dhundi ja rahi hai...";
+    st.style.color = "#007bff";
     navigator.geolocation.getCurrentPosition(function(p) {
-        setLoc(p.coords.latitude, p.coords.longitude);
-        alert("Location set: " + currentDistanceKm + " km");
-    }, function() { alert("Mobile Location on karein ya map par tap karein."); });
+        st.innerText = "✅ Live GPS location lag gayi hai";
+        st.style.color = "#28a745";
+        setLoc(p.coords.latitude, p.coords.longitude, true);
+    }, function() {
+        st.innerText = "⚠️ GPS band hai — Neeche apna pata likhein ya map par pin hilayein";
+        st.style.color = "#dc3545";
+        if (!isSilent) alert("Mobile Location (GPS) on karein ya neeche apna pata likhein.");
+    }, { enableHighAccuracy: true, timeout: 10000 });
 };
 
+window.autoSearchAddress = function() {
+    clearTimeout(searchTimer);
+    var ad = document.getElementById('custAddress').value.trim();
+    if (ad.length < 3) return;
+    searchTimer = setTimeout(function() {
+        var st = document.getElementById('gpsStatusText');
+        st.innerText = "🔍 Map par pata dhunda ja raha hai...";
+        st.style.color = "#007bff";
+        var q = encodeURIComponent(ad + ", Layyah, Punjab, Pakistan");
+        fetch("https://openstreetmap.org" + q + "&limit=1")
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d && d.length > 0) {
+                    st.innerText = "📍 Pata mil gaya! Pin set ho gayi hai";
+                    st.style.color = "#28a745";
+                    setLoc(parseFloat(d[0].lat), parseFloat(d[0].lon), false);
+                } else {
+                    st.innerText = "ℹ️ Map par ungli se pin khiska kar apne ghar par rakhein";
+                    st.style.color = "#555";
+                }
+            }).catch(function(){});
+    }, 1000);
+};
+
+initLiveMap();
+detectGPS(true);
 function updateAuthUI() {
     document.getElementById('custLoggedOut').classList.toggle('hidden', !!customerEmail);
     document.getElementById('custLoggedIn').classList.toggle('hidden', !customerEmail);
@@ -355,7 +411,7 @@ function applySavedStaffSession() {
         document.getElementById('headerHomeBtn').classList.remove('hidden');
     }
 }
-applySavedStaffSession();
+
 function syncDB() {
     fb("swiftDropAdmin").then(function(v) {
         if (v && v.password) currentAdminPassword = v.password;
@@ -402,7 +458,7 @@ function syncDB() {
 window.goCustomerHome = function() {
     hideAll(); document.getElementById('customerPanel').classList.remove('hidden');
     document.getElementById('headerStaffBtn').classList.remove('hidden'); document.getElementById('headerHomeBtn').classList.add('hidden');
-    drawMap(); renderAll();
+    initLiveMap(); renderAll();
 };
 
 window.openStaffLogin = function() {
@@ -483,8 +539,8 @@ window.placeOrder = function() {
         lat: selectedLat, lng: selectedLng, distanceKm: currentDistanceKm, charges: currentDeliveryCharge,
         status: 'Pending', riderId: '', rider: 'Not Assigned', riderPhone: '', rejectedBy: ''
     }).then(function() {
-        document.getElementById('custAddress').value = ''; document.getElementById('custItems').value = '';
-        playSound(false); alert("Order Placed! ID: " + oid); syncDB();
+        document.getElementById('custItems').value = '';
+        playSound(false); alert("Order Placed! ID: " + oid + " | Delivery: Rs. " + currentDeliveryCharge); syncDB();
     }).catch(function(err) { alert("Order Error: " + err.message); });
 };
 
@@ -544,7 +600,8 @@ function renderAll() {
         if (o.status==='Assigned') b = '<div class="flex-row"><button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Accepted\')">✅ Accept</button><button class="btn-red" onclick="setStatus(\''+o.firebaseKey+'\',\'Rejected\',\'Rider\')">❌ Reject</button></div>';
         else if (o.status==='Accepted') b = '<button class="btn-blue" onclick="setStatus(\''+o.firebaseKey+'\',\'Picked Up\')">📦 Picked Up</button>';
         else if (o.status==='Picked Up') b = '<button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Delivered\')">🏁 Delivered</button>';
-        rl.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br>'+o.name+' ('+o.phone+')<br>'+o.address+'<br>'+o.items+' | Rs.'+o.charges+b+'</div>';
+        var mapBtn = (o.lat && o.lng) ? '<br><a href="https://google.com+'" target="_blank" style="display:inline-block;margin-top:4px;font-size:12px;color:#007bff;font-weight:bold;">📍 Customer Location Map Kholen</a>' : '';
+        rl.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br>'+o.name+' ('+o.phone+')<br>'+o.address+mapBtn+'<br>'+o.items+' | Rs.'+o.charges+b+'</div>';
     });
 
     var al = document.getElementById('adminOrdersList'), ad=0, aj=0, akm=0, ach=0;
