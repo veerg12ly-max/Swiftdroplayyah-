@@ -4,15 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift Drop Layyah</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%231a1a1a' stroke='%23ff5722' stroke-width='4'/%3E%3Cpolygon points='60,22 92,38 92,68 60,84 28,68 28,38' fill='%23ff5722'/%3E%3Cpolyline points='44,30 76,46 76,60' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3Ctext x='60' y='105' font-family='sans-serif' font-size='13' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ESWIFT DROP%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%231a1a1a' stroke='%23ff5722' stroke-width='4'/%3E%3Cpolygon points='60,22 92,38 92,68 60,84 28,68 28,38' fill='%23ff5722'/%3E%3Cpolyline points='44,30 76,46 76,60' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3Ctext x='60' y='105' font-family='sans-serif' font-size='13' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ESWIFT DROP%3C/text%3E%3C/svg%3E">
     <style>
         * { box-sizing: border-box; font-family: sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
-        header { background: #ff5722; color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 280px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 240 240'%3E%3Ccircle cx='120' cy='120' r='112' fill='%23141414' stroke='%23ff5722' stroke-width='8'/%3E%3Crect x='28' y='82' width='32' height='6' rx='3' fill='%23ff5722'/%3E%3Crect x='20' y='98' width='40' height='6' rx='3' fill='%23ff7043'/%3E%3Cpolygon points='125,52 175,75 175,125 125,148 75,125 75,75' fill='%23ff5722'/%3E%3Cpolygon points='125,52 175,75 125,98 75,75' fill='%23ff8a65'/%3E%3Cpolyline points='98,64 148,87 148,108' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'/%3E%3Ctext x='120' y='178' font-family='sans-serif' font-size='21' font-weight='900' fill='%23ffffff' text-anchor='middle'%3ESWIFT DROP%3C/text%3E%3Ctext x='120' y='202' font-family='sans-serif' font-size='15' font-weight='bold' fill='%23ff5722' text-anchor='middle' letter-spacing='3'%3ELAYYAH%3C/text%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.22;
+            z-index: 0;
+            pointer-events: none;
+        }
+        header { background: #ff5722; color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; position: relative; z-index: 2; }
         .header-btns { display: flex; gap: 6px; }
         .staff-btn { background: #222; color: white; border: 1px solid #fff; padding: 7px 10px; border-radius: 6px; font-size: 12px; width: auto; margin: 0; cursor: pointer; }
         .sound-btn { background: #28a745; color: white; border: 1px solid #fff; padding: 7px 10px; border-radius: 6px; font-size: 12px; width: auto; margin: 0; cursor: pointer; }
-        .container { max-width: 520px; margin: 12px auto; padding: 10px; }
-        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 12px; }
+        .container { max-width: 520px; margin: 12px auto; padding: 10px; position: relative; z-index: 1; }
+        .card { background: rgba(255, 255, 255, 0.85); padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 12px; }
         h3, h4 { margin-top: 0; color: #ff5722; }
         input, textarea, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
         button { background: #ff5722; color: white; border: none; font-weight: bold; cursor: pointer; }
@@ -29,13 +47,13 @@
         .bg-delivered { background: #28a745; }
         .bg-rejected { background: #dc3545; }
         .hidden { display: none !important; }
-        .order-item { border: 1px solid #eee; padding: 10px; margin-bottom: 8px; border-radius: 8px; }
+        .order-item { border: 1px solid #eee; padding: 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.7); }
         .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .rider-box { background: #e8f5e9; border-left: 4px solid #28a745; padding: 8px; margin-top: 5px; font-size: 13px; }
         .tab-btns { display: flex; gap: 6px; margin-bottom: 10px; }
-        .fare-box { background: #fff3e0; border: 1px dashed #ff5722; padding: 8px; border-radius: 6px; margin: 6px 0; font-size: 13px; }
+        .fare-box { background: rgba(255, 243, 224, 0.9); border: 1px dashed #ff5722; padding: 8px; border-radius: 6px; margin: 6px 0; font-size: 13px; }
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
-        .stat-card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; padding: 8px; text-align: center; }
+        .stat-card { background: rgba(248, 249, 250, 0.9); border: 1px solid #ddd; border-radius: 6px; padding: 8px; text-align: center; }
         .stat-card b { display: block; font-size: 16px; color: #ff5722; }
         .stat-card span { font-size: 11px; color: #555; }
         .online-badge { background: #28a745; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; }
@@ -46,7 +64,10 @@
 </head>
 <body>
 <header>
-    <span>🚚 Swift Drop Layyah</span>
+    <span style="display:flex; align-items:center; gap:8px;">
+        <span style="background:#141414; color:#ff5722; padding:3px 7px; border-radius:6px; border:1px solid #fff; font-size:14px;">📦 SD</span>
+        Swift Drop Layyah
+    </span>
     <div class="header-btns">
         <button type="button" id="btnSoundToggle" class="sound-btn" onclick="toggleSound()">🔔 Sound ON</button>
         <button type="button" id="headerStaffBtn" class="staff-btn" onclick="openStaffLogin()">🔐 Staff Login</button>
@@ -56,7 +77,7 @@
 <div class="container">
     <div id="customerPanel" class="card">
         <h3>🛒 Naya Order Place Karein</h3>
-        <div style="background:#eef5ff; padding:8px; border-radius:6px; margin-bottom:8px;">
+        <div style="background:rgba(238,245,255,0.9); padding:8px; border-radius:6px; margin-bottom:8px;">
             <div id="custLoggedOut">
                 <input type="email" id="manualGmailInput" placeholder="Apna Gmail likhein (e.g. ali@gmail.com)">
                 <button type="button" class="btn-google" onclick="manualGmailLogin()">🔵 Continue with Gmail</button>
@@ -156,7 +177,8 @@
         <button type="button" class="btn-red" onclick="clearAllOrders()">🗑️ Clear All Orders</button>
         <div id="adminOrdersList"><p>Loading...</p></div>
     </div>
-</html><script>
+</div>
+<script>
 var DB_NAME = "swift-drop-layyah-69f21-default-rtdb";
 var DB_BASE = "https://" + DB_NAME + ".firebaseio.com";
 var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
@@ -291,192 +313,4 @@ function syncDB() {
             st.className = currentLoggedRider.isOnline ? "online-badge" : "offline-badge";
             bt.innerText = currentLoggedRider.isOnline ? "Go Offline" : "Go Online";
         }
-        renderRiders();
-    }).catch(function(){});
-
-    fb("swiftDropOrders").then(function(d) {
-        allOrders = [];
-        if (d) Object.keys(d).forEach(function(k) { if (d[k]) { var it = d[k]; it.firebaseKey = k; allOrders.unshift(it); } });
-        if (!isFirstLoad) {
-            allOrders.forEach(function(o) {
-                var sig = o.status + "_" + (o.riderId || "");
-                if (knownOrderStates[o.firebaseKey] !== sig) playSound(true);
-                knownOrderStates[o.firebaseKey] = sig;
-            });
-        } else {
-            allOrders.forEach(function(o) { knownOrderStates[o.firebaseKey] = o.status + "_" + (o.riderId || ""); });
-            isFirstLoad = false;
-        }
-        renderAll();
-    }).catch(function(){});
-}
-
-function hideAll() {
-    ['customerPanel','staffLoginPanel','riderPanel','adminPanel'].forEach(function(id) { document.getElementById(id).classList.add('hidden'); });
-}
-
-window.goCustomerHome = function() {
-    hideAll(); document.getElementById('customerPanel').classList.remove('hidden');
-    document.getElementById('headerStaffBtn').classList.remove('hidden'); document.getElementById('headerHomeBtn').classList.add('hidden');
-    drawMap(); renderAll();
-};
-
-window.openStaffLogin = function() {
-    hideAll(); document.getElementById('headerStaffBtn').classList.add('hidden');
-    document.getElementById('headerHomeBtn').classList.remove('hidden'); document.getElementById('staffLoginPanel').classList.remove('hidden');
-};
-
-window.switchTab = function(t) {
-    document.getElementById('riderLoginForm').classList.toggle('hidden', t !== 'rider');
-    document.getElementById('adminLoginForm').classList.toggle('hidden', t !== 'admin');
-};
-
-window.loginAdmin = function() {
-    var e = document.getElementById('adminEmail').value.trim().toLowerCase(), p = document.getElementById('adminPass').value;
-    if (e !== ALLOWED_ADMIN_EMAIL) { alert("Access Denied"); return; }
-    if (p === currentAdminPassword) { document.getElementById('adminPass').value = ''; hideAll(); document.getElementById('adminPanel').classList.remove('hidden'); playSound(false); syncDB(); }
-    else alert("Wrong Password");
-};
-
-window.changeAdminPass = function() {
-    var np = document.getElementById('newAdminPass').value.trim();
-    if (np.length < 4) { alert("Min 4 chars"); return; }
-    fb("swiftDropAdmin", "PUT", { email: ALLOWED_ADMIN_EMAIL, password: np }).then(function() { currentAdminPassword = np; document.getElementById('newAdminPass').value = ''; alert("Updated!"); });
-};
-
-window.createRider = function() {
-    var n = document.getElementById('newRiderName').value.trim(), ph = document.getElementById('newRiderPhone').value.trim();
-    var id = document.getElementById('newRiderId').value.trim().toLowerCase(), pw = document.getElementById('newRiderPass').value.trim();
-    if (!n || !ph || !id || !pw) { alert("Fill all fields"); return; }
-    fb("swiftDropRiders/" + id, "PUT", { name: n, phone: ph, riderId: id, password: pw, isOnline: false }).then(function() {
-        document.getElementById('newRiderName').value = ''; document.getElementById('newRiderPhone').value = '';
-        document.getElementById('newRiderId').value = ''; document.getElementById('newRiderPass').value = '';
-        alert("Rider Saved!"); syncDB();
-    });
-};
-
-window.deleteRider = function(id) { if (confirm("Delete rider?")) fb("swiftDropRiders/" + id, "DELETE").then(syncDB); };
-
-window.loginRider = function() {
-    var id = document.getElementById('loginRiderId').value.trim().toLowerCase(), pw = document.getElementById('loginRiderPass').value.trim();
-    var r = allRiders[id];
-    if (r && r.password === pw) {
-        currentLoggedRider = r; currentLoggedRider.isOnline = true;
-        fb("swiftDropRiders/" + id, "PATCH", { isOnline: true }).then(syncDB);
-        document.getElementById('loginRiderPass').value = '';
-        document.getElementById('loggedRiderInfo').innerText = r.name + " (" + r.phone + ")";
-        hideAll(); document.getElementById('riderPanel').classList.remove('hidden'); playSound(false);
-    } else alert("Wrong Rider ID or Pass");
-};
-
-window.toggleRiderOnline = function() {
-    if (!currentLoggedRider) return;
-    var ns = !currentLoggedRider.isOnline; currentLoggedRider.isOnline = ns;
-    fb("swiftDropRiders/" + currentLoggedRider.riderId, "PATCH", { isOnline: ns }).then(syncDB);
-};
-
-window.logoutStaff = function() {
-    if (currentLoggedRider) { fb("swiftDropRiders/" + currentLoggedRider.riderId, "PATCH", { isOnline: false }); currentLoggedRider = null; }
-    goCustomerHome();
-};
-
-window.placeOrder = function() {
-    if (!customerEmail) { alert("Pehle Gmail likh kar login karein"); return; }
-    var n = document.getElementById('custName').value.trim(), ph = document.getElementById('custPhone').value.trim();
-    var ad = document.getElementById('custAddress').value.trim(), it = document.getElementById('custItems').value.trim();
-    if (!n || !ph || !ad || !it) { alert("Tamam maloomat likhein"); return; }
-    var oid = 'SD-' + Math.floor(1000 + Math.random()*9000);
-    fb("swiftDropOrders", "POST", {
-        id: oid, email: customerEmail, name: n, phone: ph, address: ad, items: it,
-        lat: selectedLat, lng: selectedLng, distanceKm: currentDistanceKm, charges: currentDeliveryCharge,
-        status: 'Pending', riderId: '', rider: 'Not Assigned', riderPhone: '', rejectedBy: ''
-    }).then(function() {
-        document.getElementById('custAddress').value = ''; document.getElementById('custItems').value = '';
-        playSound(false); alert("Order Placed! ID: " + oid); syncDB();
-    }).catch(function(err) {
-        alert("Order Error: " + err.message);
-    });
-};
-
-window.assignOrder = function(k) {
-    var s = document.getElementById('sel_' + k), rid = s ? s.value : '';
-    if (!rid || !allRiders[rid]) { alert("Active Rider select karein"); return; }
-    var r = allRiders[rid];
-    fb("swiftDropOrders/" + k, "PATCH", { status: 'Assigned', riderId: r.riderId, rider: r.name, riderPhone: r.phone }).then(syncDB);
-};
-
-window.setStatus = function(k, st, who) {
-    var u = { status: st }; if (st === 'Rejected') u.rejectedBy = who || 'Staff';
-    fb("swiftDropOrders/" + k, "PATCH", u).then(syncDB);
-};
-
-window.delOrder = function(k) { if (confirm("Delete?")) fb("swiftDropOrders/" + k, "DELETE").then(syncDB); };
-window.clearAllOrders = function() { if (confirm("Clear all?")) fb("swiftDropOrders", "DELETE").then(syncDB); };
-
-function badge(s) {
-    var m = { Pending:'bg-pending', Assigned:'bg-assigned', Accepted:'bg-accepted', 'Picked Up':'bg-picked', Delivered:'bg-delivered', Rejected:'bg-rejected' };
-    return m[s] || 'bg-pending';
-}
-
-function renderRiders() {
-    var l = document.getElementById('adminRidersList'), ab = document.getElementById('adminActiveRidersBox'), ac = 0;
-    if (ab) ab.innerHTML = ''; if (l) l.innerHTML = '';
-    Object.keys(allRiders).forEach(function(k) {
-        var r = allRiders[k];
-        if (r.isOnline) { ac++; if (ab) ab.innerHTML += '<div style="font-size:12px;">🟢 <b>' + r.name + '</b> (' + r.riderId + ')</div>'; }
-        var d=0, j=0, km=0, ch=0;
-        allOrders.forEach(function(o) { if (o.riderId === r.riderId) { if (o.status==='Delivered'){d++;km+=+o.distanceKm||0;ch+=+o.charges||0;} else if(o.status==='Rejected')j++; } });
-        if (l) l.innerHTML += '<div style="background:#fff;padding:6px;margin:5px 0;border:1px solid #ddd;font-size:12px;"><b>'+r.name+'</b> ('+r.riderId+' / '+r.password+')<br>✅'+d+' | ❌'+j+' | 🛣️'+km.toFixed(1)+'km | 💰Rs.'+ch+' <button class="btn-red" style="padding:3px;font-size:11px;" onclick="deleteRider(\''+r.riderId+'\')">Remove</button></div>';
-    });
-    if (ab && ac === 0) ab.innerHTML = '<small>Koi rider online nahi.</small>';
-    document.getElementById('aStatActiveRiders').innerText = ac;
-}
-
-function renderAll() {
-    renderRiders();
-    var cl = document.getElementById('customerOrdersList');
-    var my = customerEmail ? allOrders.filter(function(o) { return o.email === customerEmail; }) : [];
-    cl.innerHTML = !customerEmail ? '<p>Upar Gmail likhein.</p>' : (my.length === 0 ? '<p>Koi order nahi.</p>' : '');
-    my.forEach(function(o) {
-        var cb = (o.status==='Pending'||o.status==='Assigned') ? '<button class="btn-red" style="padding:5px;font-size:12px;" onclick="setStatus(\''+o.firebaseKey+'\',\'Rejected\',\'Customer\')">❌ Cancel Order</button>' : '';
-        cl.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br><small>'+o.items+' | '+o.distanceKm+'km | Rs.'+o.charges+'</small><br><small>Rider: '+o.rider+' ('+o.riderPhone+')</small>'+cb+'</div>';
-    });
-
-    var rl = document.getElementById('riderOrdersList'), rd=0, rj=0, rkm=0, rch=0, ro=[];
-    if (currentLoggedRider) {
-        allOrders.forEach(function(o) { if (o.riderId === currentLoggedRider.riderId) { ro.push(o); if(o.status==='Delivered'){rd++;rkm+=+o.distanceKm||0;rch+=+o.charges||0;} else if(o.status==='Rejected')rj++; } });
-        document.getElementById('rStatDelivered').innerText = rd; document.getElementById('rStatRejected').innerText = rj;
-        document.getElementById('rStatKm').innerText = rkm.toFixed(1)+' km'; document.getElementById('rStatCharges').innerText = 'Rs. '+rch;
-    }
-    rl.innerHTML = ro.length === 0 ? '<p>Koi assigned order nahi.</p>' : '';
-    ro.forEach(function(o) {
-        var b = '';
-        if (o.status==='Assigned') b = '<div class="flex-row"><button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Accepted\')">✅ Accept</button><button class="btn-red" onclick="setStatus(\''+o.firebaseKey+'\',\'Rejected\',\'Rider\')">❌ Reject</button></div>';
-        else if (o.status==='Accepted') b = '<button class="btn-blue" onclick="setStatus(\''+o.firebaseKey+'\',\'Picked Up\')">📦 Picked Up</button>';
-        else if (o.status==='Picked Up') b = '<button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Delivered\')">🏁 Delivered</button>';
-        rl.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br>'+o.name+' ('+o.phone+')<br>'+o.address+'<br>'+o.items+' | Rs.'+o.charges+b+'</div>';
-    });
-
-    var al = document.getElementById('adminOrdersList'), ad=0, aj=0, akm=0, ach=0;
-    var opt = '<option value="">-- Select Online Rider --</option>';
-    Object.keys(allRiders).forEach(function(k) { if (allRiders[k].isOnline) opt += '<option value="'+k+'">🟢 '+allRiders[k].name+'</option>'; });
-    al.innerHTML = allOrders.length === 0 ? '<p>Koi order nahi.</p>' : '';
-    allOrders.forEach(function(o) {
-        if (o.status==='Delivered'){ad++;akm+=+o.distanceKm||0;ach+=+o.charges||0;} else if(o.status==='Rejected')aj++;
-        var ab = '';
-        if (o.status==='Pending' || (o.status==='Rejected' && o.rejectedBy==='Rider')) {
-            ab = '<select id="sel_'+o.firebaseKey+'">'+opt+'</select><div class="flex-row"><button class="btn-blue" onclick="assignOrder(\''+o.firebaseKey+'\')">Assign</button><button class="btn-red" onclick="setStatus(\''+o.firebaseKey+'\',\'Rejected\',\'Admin\')">Reject</button></div>';
-        }
-        al.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br><small>'+o.name+' ('+o.phone+') | '+o.address+'<br>'+o.items+' | '+o.distanceKm+'km | Rs.'+o.charges+' | Rider: '+o.rider+'</small>'+ab+'<button class="btn-gray" style="padding:3px;font-size:11px;width:auto;" onclick="delOrder(\''+o.firebaseKey+'\')">Delete</button></div>';
-    });
-    document.getElementById('aStatTotal').innerText = allOrders.length; document.getElementById('aStatDelivered').innerText = ad;
-    document.getElementById('aStatRejected').innerText = aj; document.getElementById('aStatKm').innerText = akm.toFixed(1)+' km';
-    document.getElementById('aStatCharges').innerText = 'Rs. '+ach;
-}
-
-syncDB();
-setInterval(syncDB, 4000);
-</script>
-</body>
-</html>
-
+        
