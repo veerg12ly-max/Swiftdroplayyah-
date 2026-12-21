@@ -14,7 +14,7 @@
         .stop-ring-btn { background: #dc3545; color: white; border: 2px solid #fff; padding: 7px 10px; border-radius: 6px; font-size: 12px; width: auto; margin: 0; cursor: pointer; animation: pulse 0.8s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
         .container { max-width: 520px; margin: 12px auto; padding: 10px; position: relative; z-index: 1; }
-        .card { background: rgba(255, 255, 255, 0.85); padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 12px; }
+        .card { background: rgba(255, 255, 255, 0.88); padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 12px; }
         h3, h4 { margin-top: 0; color: #ff5722; }
         input, textarea, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
         button { background: #ff5722; color: white; border: none; font-weight: bold; cursor: pointer; }
@@ -31,13 +31,13 @@
         .bg-delivered { background: #28a745; }
         .bg-rejected { background: #dc3545; }
         .hidden { display: none !important; }
-        .order-item { border: 1px solid #eee; padding: 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.7); }
+        .order-item { border: 1px solid #eee; padding: 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.75); }
         .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .rider-box { background: #e8f5e9; border-left: 4px solid #28a745; padding: 8px; margin-top: 5px; font-size: 13px; }
         .tab-btns { display: flex; gap: 6px; margin-bottom: 10px; }
-        .fare-box { background: rgba(255, 243, 224, 0.9); border: 1px dashed #ff5722; padding: 8px; border-radius: 6px; margin: 6px 0; font-size: 13px; }
+        .fare-box { background: rgba(255, 243, 224, 0.92); border: 1px dashed #ff5722; padding: 8px; border-radius: 6px; margin: 6px 0; font-size: 13px; }
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
-        .stat-card { background: rgba(248, 249, 250, 0.9); border: 1px solid #ddd; border-radius: 6px; padding: 8px; text-align: center; }
+        .stat-card { background: rgba(248, 249, 250, 0.92); border: 1px solid #ddd; border-radius: 6px; padding: 8px; text-align: center; }
         .stat-card b { display: block; font-size: 16px; color: #ff5722; }
         .stat-card span { font-size: 11px; color: #555; }
         .online-badge { background: #28a745; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; }
@@ -62,7 +62,7 @@
 <div class="container">
     <div id="customerPanel" class="card">
         <h3>🛒 Naya Order Place Karein</h3>
-        <div style="background:rgba(238,245,255,0.9); padding:8px; border-radius:6px; margin-bottom:8px;">
+        <div style="background:rgba(238,245,255,0.92); padding:8px; border-radius:6px; margin-bottom:8px;">
             <div id="custLoggedOut">
                 <input type="email" id="manualGmailInput" placeholder="Apna Gmail likhein (e.g. ali@gmail.com)">
                 <button type="button" class="btn-google" onclick="manualGmailLogin()">🔵 Continue with Gmail</button>
@@ -88,6 +88,7 @@
         <h3>Aap ke Live Orders</h3>
         <div id="customerOrdersList"><p>Loading...</p></div>
     </div>
+
     <div id="staffLoginPanel" class="card hidden">
         <div class="nav-bar">
             <h3>🔐 Staff Login</h3>
@@ -164,16 +165,21 @@
     </div>
 </div>
 <script>
+function safeGet(k) { try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+function safeDel(k) { try { localStorage.removeItem(k); } catch(e) {} }
+
 var DB_NAME = "swift-drop-layyah-69f21-default-rtdb";
-var DB_BASE = window.location.protocol + "//" + DB_NAME + ".firebaseio.com";
+var PROTO = (window.location.protocol === "http:" || window.location.protocol === "https:") ? window.location.protocol : "https:";
+var DB_BASE = PROTO + "//" + DB_NAME + ".firebaseio.com";
 var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
 var currentAdminPassword = "admin123";
 var allOrders = [];
 var allRiders = {};
 var currentLoggedRider = null;
-var customerEmail = localStorage.getItem('swiftCustEmail') || '';
-var savedAdminLogin = localStorage.getItem('swiftAdminLogged') === 'true';
-var savedRiderId = localStorage.getItem('swiftRiderLoggedId') || '';
+var customerEmail = safeGet('swiftCustEmail');
+var savedAdminLogin = safeGet('swiftAdminLogged') === 'true';
+var savedRiderId = safeGet('swiftRiderLoggedId');
 
 var CENTER_LAT = 30.9710;
 var CENTER_LNG = 70.9567;
@@ -204,12 +210,8 @@ function initBackgroundKeepAlive() {
             silentOsc.start();
             keepAliveStarted = true;
         }
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission();
-        }
-        if ('wakeLock' in navigator) {
-            navigator.wakeLock.request('screen').catch(function(){});
-        }
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+        if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(function(){});
     } catch (e) {}
 }
 document.body.addEventListener('click', initBackgroundKeepAlive);
@@ -219,18 +221,15 @@ function singleRingBurst() {
     initBackgroundKeepAlive();
     try {
         var now = audioCtx.currentTime;
-        var freqs = [880, 1100, 880, 1100];
-        freqs.forEach(function(f, i) {
+        [880, 1100, 880, 1100].forEach(function(f, i) {
             var o = audioCtx.createOscillator();
             var g = audioCtx.createGain();
             o.type = 'triangle';
             o.frequency.setValueAtTime(f, now + i * 0.22);
             g.gain.setValueAtTime(1.0, now + i * 0.22);
             g.gain.exponentialRampToValueAtTime(0.05, now + i * 0.22 + 0.20);
-            o.connect(g);
-            g.connect(audioCtx.destination);
-            o.start(now + i * 0.22);
-            o.stop(now + i * 0.22 + 0.21);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + i * 0.22); o.stop(now + i * 0.22 + 0.21);
         });
         if (navigator.vibrate) navigator.vibrate([600, 300, 600]);
     } catch (e) {}
@@ -246,10 +245,7 @@ window.stopRing = function() {
 function playSound(urgent, msgText) {
     if (!soundEnabled) return;
     initBackgroundKeepAlive();
-    if (!urgent) {
-        singleRingBurst();
-        return;
-    }
+    if (!urgent) { singleRingBurst(); return; }
     window.stopRing();
     document.getElementById('btnStopRing').classList.remove('hidden');
     singleRingBurst();
@@ -331,10 +327,10 @@ updateAuthUI();
 window.manualGmailLogin = function() {
     var v = document.getElementById('manualGmailInput').value.trim().toLowerCase();
     if (v.indexOf('@gmail.com') === -1) { alert("Sahi Gmail likhein"); return; }
-    customerEmail = v; localStorage.setItem('swiftCustEmail', v); updateAuthUI(); playSound(false); renderAll();
+    customerEmail = v; safeSet('swiftCustEmail', v); updateAuthUI(); playSound(false); renderAll();
 };
 
-window.custLogout = function() { customerEmail = ''; localStorage.removeItem('swiftCustEmail'); updateAuthUI(); renderAll(); };
+window.custLogout = function() { customerEmail = ''; safeDel('swiftCustEmail'); updateAuthUI(); renderAll(); };
 
 function fb(path, method, data) {
     var o = { method: method || "GET" };
@@ -360,7 +356,6 @@ function applySavedStaffSession() {
     }
 }
 applySavedStaffSession();
-
 function syncDB() {
     fb("swiftDropAdmin").then(function(v) {
         if (v && v.password) currentAdminPassword = v.password;
@@ -393,9 +388,7 @@ function syncDB() {
         if (!isFirstLoad) {
             allOrders.forEach(function(o) {
                 var sig = o.status + "_" + (o.riderId || "");
-                if (knownOrderStates[o.firebaseKey] !== sig) {
-                    playSound(true, "Order " + o.id + " (" + o.status + ") - " + o.address);
-                }
+                if (knownOrderStates[o.firebaseKey] !== sig) playSound(true, "Order " + o.id + " (" + o.status + ")");
                 knownOrderStates[o.firebaseKey] = sig;
             });
         } else {
@@ -403,7 +396,7 @@ function syncDB() {
             isFirstLoad = false;
         }
         renderAll();
-    }).catch(function(){});
+    }).catch(function(){ renderAll(); });
 }
 
 window.goCustomerHome = function() {
@@ -413,11 +406,7 @@ window.goCustomerHome = function() {
 };
 
 window.openStaffLogin = function() {
-    if (savedAdminLogin || savedRiderId) {
-        applySavedStaffSession();
-        syncDB();
-        return;
-    }
+    if (savedAdminLogin || savedRiderId) { applySavedStaffSession(); syncDB(); return; }
     hideAll(); document.getElementById('headerStaffBtn').classList.add('hidden');
     document.getElementById('headerHomeBtn').classList.remove('hidden'); document.getElementById('staffLoginPanel').classList.remove('hidden');
 };
@@ -431,15 +420,10 @@ window.loginAdmin = function() {
     var e = document.getElementById('adminEmail').value.trim().toLowerCase(), p = document.getElementById('adminPass').value;
     if (e !== ALLOWED_ADMIN_EMAIL) { alert("Access Denied"); return; }
     if (p === currentAdminPassword) {
-        document.getElementById('adminPass').value = '';
-        savedAdminLogin = true;
-        localStorage.setItem('swiftAdminLogged', 'true');
-        hideAll();
-        document.getElementById('adminPanel').classList.remove('hidden');
-        document.getElementById('headerStaffBtn').classList.add('hidden');
-        document.getElementById('headerHomeBtn').classList.remove('hidden');
-        playSound(false);
-        syncDB();
+        document.getElementById('adminPass').value = ''; savedAdminLogin = true; safeSet('swiftAdminLogged', 'true');
+        hideAll(); document.getElementById('adminPanel').classList.remove('hidden');
+        document.getElementById('headerStaffBtn').classList.add('hidden'); document.getElementById('headerHomeBtn').classList.remove('hidden');
+        playSound(false); syncDB();
     } else alert("Wrong Password");
 };
 
@@ -466,16 +450,11 @@ window.loginRider = function() {
     var id = document.getElementById('loginRiderId').value.trim().toLowerCase(), pw = document.getElementById('loginRiderPass').value.trim();
     var r = allRiders[id];
     if (r && r.password === pw) {
-        currentLoggedRider = r; currentLoggedRider.isOnline = true;
-        savedRiderId = id;
-        localStorage.setItem('swiftRiderLoggedId', id);
+        currentLoggedRider = r; currentLoggedRider.isOnline = true; savedRiderId = id; safeSet('swiftRiderLoggedId', id);
         fb("swiftDropRiders/" + id, "PATCH", { isOnline: true }).then(syncDB);
-        document.getElementById('loginRiderPass').value = '';
-        document.getElementById('loggedRiderInfo').innerText = r.name + " (" + r.phone + ")";
-        hideAll();
-        document.getElementById('riderPanel').classList.remove('hidden');
-        document.getElementById('headerStaffBtn').classList.add('hidden');
-        document.getElementById('headerHomeBtn').classList.remove('hidden');
+        document.getElementById('loginRiderPass').value = ''; document.getElementById('loggedRiderInfo').innerText = r.name + " (" + r.phone + ")";
+        hideAll(); document.getElementById('riderPanel').classList.remove('hidden');
+        document.getElementById('headerStaffBtn').classList.add('hidden'); document.getElementById('headerHomeBtn').classList.remove('hidden');
         playSound(false);
     } else alert("Wrong Rider ID or Pass");
 };
@@ -489,10 +468,7 @@ window.toggleRiderOnline = function() {
 window.logoutStaff = function() {
     window.stopRing();
     if (currentLoggedRider) { fb("swiftDropRiders/" + currentLoggedRider.riderId, "PATCH", { isOnline: false }); currentLoggedRider = null; }
-    savedAdminLogin = false;
-    savedRiderId = '';
-    localStorage.removeItem('swiftAdminLogged');
-    localStorage.removeItem('swiftRiderLoggedId');
+    savedAdminLogin = false; savedRiderId = ''; safeDel('swiftAdminLogged'); safeDel('swiftRiderLoggedId');
     goCustomerHome();
 };
 
@@ -509,9 +485,7 @@ window.placeOrder = function() {
     }).then(function() {
         document.getElementById('custAddress').value = ''; document.getElementById('custItems').value = '';
         playSound(false); alert("Order Placed! ID: " + oid); syncDB();
-    }).catch(function(err) {
-        alert("Order Error: " + err.message);
-    });
+    }).catch(function(err) { alert("Order Error: " + err.message); });
 };
 
 window.assignOrder = function(k) {
@@ -567,4 +541,49 @@ function renderAll() {
     rl.innerHTML = ro.length === 0 ? '<p>Koi assigned order nahi.</p>' : '';
     ro.forEach(function(o) {
         var b = '';
-       
+        if (o.status==='Assigned') b = '<div class="flex-row"><button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Accepted\')">✅ Accept</button><button class="btn-red" onclick="setStatus(\''+o.firebaseKey+'\',\'Rejected\',\'Rider\')">❌ Reject</button></div>';
+        else if (o.status==='Accepted') b = '<button class="btn-blue" onclick="setStatus(\''+o.firebaseKey+'\',\'Picked Up\')">📦 Picked Up</button>';
+        else if (o.status==='Picked Up') b = '<button class="btn-green" onclick="setStatus(\''+o.firebaseKey+'\',\'Delivered\')">🏁 Delivered</button>';
+        rl.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br>'+o.name+' ('+o.phone+')<br>'+o.address+'<br>'+o.items+' | Rs.'+o.charges+b+'</div>';
+    });
+
+    var al = document.getElementById('adminOrdersList'), ad=0, aj=0, akm=0, ach=0;
+    var opt = '<option value="">-- Select Online Rider --</option>';
+    Object.keys(allRiders).forEach(function(k) { if (allRiders[k].isOnline) opt += '<option value="'+k+'">🟢 '+allRiders[k].name+'</option>'; });
+    al.innerHTML = allOrders.length === 0 ? '<p>Koi order nahi.</p>' : '';
+    allOrders.forEach(function(o) {
+        if (o.status==='Delivered'){ad++;akm+=+o.distanceKm||0;ach+=+o.charges||0;} else if(o.status==='Rejected')aj++;
+        var ab = '';
+        if (o.status==='Pending' || (o.status==='Rejected' && o.rejectedBy==='Rider')) {
+            ab = '<select id="sel_'+o.firebaseKey+'">'+opt+'</select><div class="flex-row"><button class="btn-blue" onclick="assignOrder(\''+o.firebaseKey+'\')">Assign</button><button class="btn-red" onclick="setStatus(\''+o.firebaseKey+'\',\'Rejected\',\'Admin\')">Reject</button></div>';
+        }
+        al.innerHTML += '<div class="order-item"><b>'+o.id+'</b> <span class="badge '+badge(o.status)+'">'+o.status+'</span><br><small>'+o.name+' ('+o.phone+') | '+o.address+'<br>'+o.items+' | '+o.distanceKm+'km | Rs.'+o.charges+' | Rider: '+o.rider+'</small>'+ab+'<button class="btn-gray" style="padding:3px;font-size:11px;width:auto;" onclick="delOrder(\''+o.firebaseKey+'\')">Delete</button></div>';
+    });
+    document.getElementById('aStatTotal').innerText = allOrders.length; document.getElementById('aStatDelivered').innerText = ad;
+    document.getElementById('aStatRejected').innerText = aj; document.getElementById('aStatKm').innerText = akm.toFixed(1)+' km';
+    document.getElementById('aStatCharges').innerText = 'Rs. '+ach;
+}
+
+renderAll();
+syncDB();
+setInterval(syncDB, 4000);
+
+(function() {
+    var c = document.createElement('canvas'); c.width = 300; c.height = 300;
+    var x = c.getContext('2d');
+    x.fillStyle = '#141414'; x.beginPath(); x.arc(150, 150, 138, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#ff5722'; x.lineWidth = 10; x.stroke();
+    x.fillStyle = '#ff5722'; x.fillRect(105, 72, 90, 62);
+    x.strokeStyle = '#ffffff'; x.lineWidth = 6; x.beginPath(); x.moveTo(105, 95); x.lineTo(195, 95); x.stroke();
+    x.fillStyle = '#ffffff'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.fillText('SWIFT DROP', 150, 182);
+    x.fillStyle = '#ff5722'; x.font = 'bold 20px sans-serif'; x.fillText('LAYYAH', 150, 212);
+    var url = c.toDataURL();
+    document.body.style.backgroundImage = 'url(' + url + ')';
+    document.body.style.backgroundRepeat = 'no-repeat';
+    document.body.style.backgroundPosition = 'center center';
+    document.body.style.backgroundAttachment = 'fixed';
+    var l = document.createElement('link'); l.rel = 'icon'; l.href = url; document.head.appendChild(l);
+})();
+</script>
+</body>
+</html>
