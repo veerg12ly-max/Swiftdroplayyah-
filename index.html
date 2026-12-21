@@ -180,7 +180,7 @@
 </div>
 <script>
 var DB_NAME = "swift-drop-layyah-69f21-default-rtdb";
-var DB_BASE = "https://" + DB_NAME + ".firebaseio.com";
+var DB_BASE = window.location.protocol + "//" + DB_NAME + ".firebaseio.com";
 var ALLOWED_ADMIN_EMAIL = "veerg12ly@gmail.com";
 var currentAdminPassword = "admin123";
 var allOrders = [];
@@ -311,6 +311,4 @@ function syncDB() {
             var st = document.getElementById('riderStatusText'), bt = document.getElementById('btnToggleRiderStatus');
             st.innerText = currentLoggedRider.isOnline ? "🟢 Online" : "🔴 Offline";
             st.className = currentLoggedRider.isOnline ? "online-badge" : "offline-badge";
-            bt.innerText = currentLoggedRider.isOnline ? "Go Offline" : "Go Online";
-        }
-        
+            bt.innerText = currentLoggedRider.isOnline ? "Go Offline" : "Go Online
