@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift Drop Layyah</title>
-    <link rel="stylesheet" href="https://unpkg.com" />
-    <script src="https://unpkg.com"></script>
     <style>
         * { box-sizing: border-box; font-family: sans-serif; }
         body { margin: 0; background: #f4f6f9; color: #333; }
@@ -76,7 +74,7 @@
         <input type="text" id="custName" placeholder="Apna Mukammal Naam">
         <input type="tel" id="custPhone" placeholder="Mobile Number (0300-1234567)">
         <button type="button" class="btn-blue" onclick="detectGPS(false)">📡 Meri Live GPS Location Lagayein</button>
-        <div id="gpsStatusText" style="font-size:12px; color:#007bff; font-weight:bold; margin-top:4px;">🛰️ Live GPS location check ho rahi hai...</div>
+        <div id="gpsStatusText" style="font-size:12px; color:#007bff; font-weight:bold; margin-top:4px;">🗺️ Live map load ho raha hai...</div>
         <div id="liveMap"></div>
         <div class="fare-box">
             <div>📍 Pin: <b id="coordDisplay">30.9710, 70.9567</b></div>
@@ -280,16 +278,11 @@ function calcKm(lat1, lon1, lat2, lon2) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
-function initLiveMap() {
+function setupLeafletMap() {
     if (liveMap) { setTimeout(function(){ liveMap.invalidateSize(); }, 200); return; }
-    if (typeof L === 'undefined') {
-        document.getElementById('gpsStatusText').innerText = "⚠️ Internet slow hai — Page refresh karein";
-        return;
-    }
     liveMap = L.map('liveMap').setView([CENTER_LAT, CENTER_LNG], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap'
-    }).addTo(liveMap);
+    var tileUrl = "https://{s}.tile.openstreetmap" + ".org/{z}/{x}/{y}.png";
+    L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(liveMap);
     L.circle([CENTER_LAT, CENTER_LNG], {
         color: '#28a745', fillColor: '#28a745', fillOpacity: 0.1, radius: 5000
     }).addTo(liveMap);
@@ -303,6 +296,24 @@ function initLiveMap() {
         document.getElementById('gpsStatusText').innerText = "📍 Pin set kar di gayi hai";
         setLoc(e.latlng.lat, e.latlng.lng, false);
     });
+    detectGPS(true);
+}
+
+function initLiveMap() {
+    if (typeof L !== 'undefined') { setupLeafletMap(); return; }
+    var baseCdn = "https://unpkg" + ".com/leaflet@1.9.4/dist/";
+    var css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = baseCdn + "leaflet.css";
+    document.head.appendChild(css);
+
+    var js = document.createElement("script");
+    js.src = baseCdn + "leaflet.js";
+    js.onload = function() { setupLeafletMap(); };
+    js.onerror = function() {
+        document.getElementById('gpsStatusText').innerText = "⚠️ Map load nahi hua — Internet check karke refresh karein";
+    };
+    document.body.appendChild(js);
 }
 function setLoc(lat, lng, autoFillAddr) {
     selectedLat = parseFloat(lat.toFixed(5));
@@ -377,7 +388,6 @@ window.autoSearchAddress = function() {
 };
 
 initLiveMap();
-detectGPS(true);
 
 function updateAuthUI() {
     document.getElementById('custLoggedOut').classList.toggle('hidden', !!customerEmail);
